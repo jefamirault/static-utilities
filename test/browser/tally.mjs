@@ -115,10 +115,13 @@ export default async function (t) {
 
   t.check('home link set from site.js', await t.ev(`document.querySelector('a[data-home]').getAttribute('href')`) !== '/');
   await t.ev(`localStorage.setItem('tally:state', JSON.stringify({ counters: [{ id: 1, name: 'A rather long team name here', value: -123456789 }, { id: 2, name: 'B', value: 5 }], scoreboard: true }))`);
+  // Long content, then the real page width: under mobile emulation Chrome
+  // widens innerWidth to fit overflow, so fitsWidth() alone can miss it.
   for (const w of [320, 390]) {
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     t.check(`fits ${w}px`, await t.fitsWidth());
+    t.check(`page is no wider than ${w}px`, await t.ev('document.documentElement.scrollWidth') <= w, await t.ev('document.documentElement.scrollWidth'));
     t.check(`nothing spills out of the panel at ${w}px`, await t.ev(insidePanel));
   }
 }

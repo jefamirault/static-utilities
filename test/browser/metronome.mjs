@@ -86,10 +86,14 @@ export default async function (t) {
   t.check('settings persist across a reload', await t.ev(`${$('bpm')}.value + ${$('beats-per-bar')}.value + document.querySelector('[aria-pressed="true"][data-subdiv]').dataset.subdiv`) === '603triplets');
 
   t.check('home link set from site.js', await t.ev(`document.querySelector('a[data-home]').getAttribute('href')`) !== '/');
+  // Long content, then the real page width: under mobile emulation Chrome
+  // widens innerWidth to fit overflow, so fitsWidth() alone can miss it.
   for (const w of [320, 390]) {
+    await t.ev(`localStorage.setItem('metronome:settings', JSON.stringify({ bpm: 300, beats: 12, subdiv: 'sixteenths' }))`);
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     t.check(`fits ${w}px`, await t.fitsWidth());
+    t.check(`page is no wider than ${w}px`, await t.ev('document.documentElement.scrollWidth') <= w, await t.ev('document.documentElement.scrollWidth'));
     t.check(`nothing spills out of the panel at ${w}px`, await t.ev(insidePanel));
   }
 }

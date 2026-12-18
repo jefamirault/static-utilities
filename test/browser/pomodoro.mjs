@@ -84,11 +84,15 @@ export default async function (t) {
   t.check('restore defaults', await t.ev(`${$('settings-form')}.elements.work.value + ${$('settings-form')}.elements.auto.checked`) === '25true');
 
   t.check('home link set from site.js', await t.ev(`document.querySelector('a[data-home]').getAttribute('href')`) !== '/');
+  // Long content, then the real page width: under mobile emulation Chrome
+  // widens innerWidth to fit overflow, so fitsWidth() alone can miss it.
   for (const w of [320, 390]) {
+    await t.ev(`localStorage.setItem('pomodoro:settings', JSON.stringify({ work: 180, short: 60, long: 120, every: 12, auto: true }))`);
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     await t.ev(`${$('settings')}.open = true`);
     t.check(`fits ${w}px`, await t.fitsWidth());
+    t.check(`page is no wider than ${w}px`, await t.ev('document.documentElement.scrollWidth') <= w, await t.ev('document.documentElement.scrollWidth'));
     t.check(`nothing spills out of the panel at ${w}px`, await t.ev(insidePanel));
   }
 }

@@ -113,11 +113,16 @@ async function run(t) {
   t.check('empty box shows the shared instant', await t.ev(`${$('out-s')}.textContent`) === '0' && (await t.ev(`${$('epoch-kind')}.textContent`)).startsWith('Showing'));
 
   t.check('home link set from site.js', await t.ev(`document.querySelector('a[data-home]').getAttribute('href')`) !== '/');
+  // Long content, then the real page width: under mobile emulation Chrome
+  // widens innerWidth to fit overflow, so fitsWidth() alone can miss it.
   for (const w of [320, 390]) {
+    await t.ev(`localStorage.setItem('time-zones:zones', JSON.stringify(['America/North_Dakota/New_Salem', 'America/Argentina/Buenos_Aires', 'Antarctica/DumontDUrville', 'UTC']))`);
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
+    await t.ev(type($('epoch'), '-8640000000000000'));
     await t.ev(type($('add'), 'a'));
     t.check(`fits ${w}px`, await t.fitsWidth());
+    t.check(`page is no wider than ${w}px`, await t.ev('document.documentElement.scrollWidth') <= w, await t.ev('document.documentElement.scrollWidth'));
     t.check(`nothing spills out of the panel at ${w}px`, await t.ev(insidePanel));
   }
 }
