@@ -1,0 +1,7 @@
+{
+  "title": "Unit Converter",
+  "description": "Length, mass, temperature, volume, area, speed, time, data, pressure and energy. Type in either box, swap with one key, and see the value in every unit of the category at once. Exact definitions throughout, and kilobytes kept apart from kibibytes.\n\nOne static page of plain HTML, CSS and JavaScript.",
+  "screenshotAlt": "The unit converter showing 2 terabytes as 1862.645149 gibibytes, with the value in every data unit listed below",
+  "accent": "units",
+  "category": "utility"
+}

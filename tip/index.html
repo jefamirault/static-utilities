@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip &amp; Split</title>
+  <meta name="description" content="Work out the tip and split the bill, down to who pays the extra cent. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="tip.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Tip &amp; Split</h1>
+  <p class="tool-lede">The tip, the total and everyone&rsquo;s share, adding up to the cent. Nothing sent anywhere.</p>
+
+  <div class="panel">
+    <div class="money-fields">
+      <label class="field grow"><span>Bill</span>
+        <span class="money"><span class="cur" aria-hidden="true"></span><input type="text" id="bill" inputmode="decimal" autocomplete="off" placeholder="0.00"></span>
+      </label>
+      <label class="field grow"><span>Tax in the bill <span class="opt">(optional)</span></span>
+        <span class="money"><span class="cur" aria-hidden="true"></span><input type="text" id="tax" inputmode="decimal" autocomplete="off" placeholder="0.00"></span>
+      </label>
+    </div>
+
+    <fieldset class="group">
+      <legend>Tip</legend>
+      <div class="presets" id="presets">
+        <button type="button" class="chip" data-pct="15">15%</button>
+        <button type="button" class="chip" data-pct="18">18%</button>
+        <button type="button" class="chip" data-pct="20">20%</button>
+        <button type="button" class="chip" data-pct="25">25%</button>
+        <label class="custom"><input type="text" id="custom" inputmode="decimal" autocomplete="off" aria-label="Custom tip percentage" placeholder="Custom"><span aria-hidden="true">%</span></label>
+      </div>
+      <div class="segmented" id="base" role="group" aria-label="Tip on">
+        <button type="button" data-base="pre" aria-pressed="false">On pre-tax</button>
+        <button type="button" data-base="post" aria-pressed="true">On total</button>
+      </div>
+    </fieldset>
+
+    <div class="split-row">
+      <fieldset class="group">
+        <legend>People</legend>
+        <div class="stepper">
+          <button type="button" class="btn step" id="fewer" aria-label="One person fewer">&minus;</button>
+          <input type="number" id="people" min="1" max="99" value="1" inputmode="numeric" aria-label="Number of people">
+          <button type="button" class="btn step" id="more" aria-label="One person more">+</button>
+        </div>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Round up</legend>
+        <div class="segmented" id="round" role="group" aria-label="Round up">
+          <button type="button" data-round="none" aria-pressed="true">No</button>
+          <button type="button" data-round="total" aria-pressed="false">Total</button>
+          <button type="button" data-round="each" aria-pressed="false">Each</button>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="results" id="results" aria-live="polite">
+      <div class="result"><span class="label">Tip</span><span class="amount" id="r-tip">&ndash;</span><span class="note" id="r-tip-note"></span></div>
+      <div class="result"><span class="label">Total</span><span class="amount" id="r-total">&ndash;</span><span class="note" id="r-total-note"></span></div>
+      <div class="result is-each"><span class="label">Each</span><span class="amount" id="r-each">&ndash;</span><span class="note" id="r-each-note"></span></div>
+    </div>
+    <ul class="shares" id="shares" aria-label="Who pays what"></ul>
+    <p class="status" id="status" role="alert"></p>
+
+    <label class="currency">Currency <select id="currency"></select></label>
+  </div>
+
+  <p class="keys"><kbd>1</kbd>&ndash;<kbd>4</kbd> tip preset &nbsp; <kbd>+</kbd> <kbd>&minus;</kbd> people &nbsp; <kbd>R</kbd> rounding &nbsp; <kbd>/</kbd> edit the bill</p>
+</div>
+
+<script src="site.js"></script>
+<script src="money.js"></script>
+<script src="tip.js"></script>
+</body>
+</html>

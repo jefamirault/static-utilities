@@ -1,0 +1,262 @@
+.section-title {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--panel-muted);
+    margin: 0 0 1em;
+}
+
+.col + .col {
+    margin-top: 2.25em;
+    padding-top: 1.75em;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+
+.sub-title {
+    font-weight: 400;
+    font-size: 0.9em;
+    color: var(--panel-muted);
+    margin: 1.5em 0 0.6em;
+}
+
+/* The big native picker next to the four notations. */
+.picker {
+    display: grid;
+    grid-template-columns: 9em 1fr;
+    gap: 1.25em;
+    align-items: stretch;
+}
+
+input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    min-width: 0;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 11px; }
+input[type="color"]::-moz-color-swatch { border: 0; border-radius: 11px; }
+
+input[type="color"]:focus-visible {
+    outline: 2px solid var(--green-light);
+    outline-offset: 3px;
+}
+
+.big-swatch { width: 100%; min-height: 9em; height: 100%; }
+
+.formats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    min-width: 0;
+}
+
+.fmt {
+    display: grid;
+    grid-template-columns: 3.75em 1fr auto;
+    align-items: center;
+    gap: 0.6em;
+}
+
+.fmt > span {
+    font-family: var(--mono);
+    font-size: 0.8em;
+    color: var(--panel-muted);
+}
+
+.panel .fmt input,
+.panel .pair-color input[type="text"] {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    width: 100%;
+}
+
+.panel input[aria-invalid="true"] { border-color: var(--danger); }
+
+.copy { min-width: 4.5em; }
+
+@media (max-width: 560px) {
+    .picker { grid-template-columns: 1fr; }
+    .big-swatch { min-height: 5em; }
+    /* Label and Copy on one line, the whole width for the value below. */
+    .fmt { grid-template-columns: minmax(0, 1fr) auto; gap: 0.3em 0.5em; }
+    .fmt > span { grid-row: 1; }
+    .fmt .copy { grid-row: 1; grid-column: 2; min-width: 0; padding: 0.2em 0.8em; }
+    .fmt input { grid-row: 2; grid-column: 1 / -1; }
+    .panel .fmt input { font-size: 0.8rem; padding: 0.55em 0.5em; }
+    .formats { gap: 0.75em; }
+}
+
+/* Nine swatches in a row, wrapping on narrow screens. */
+.palette {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+}
+
+.swatch {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.68em;
+    border: 0;
+    border-radius: 8px;
+    height: 4.5em;
+    padding: 0.4em 0.2em;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: pointer;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.swatch.is-base { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--panel-ink); }
+
+.swatch:focus-visible {
+    outline: 2px solid var(--green-light);
+    outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+    .palette { grid-template-columns: repeat(3, 1fr); }
+}
+
+.use {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    margin-top: 1.25em;
+}
+
+/* Contrast pair. */
+.pair {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 0.75em;
+}
+
+.pair-color {
+    display: grid;
+    grid-template-columns: 2.75em 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.4em 0.5em;
+    min-width: 0;
+}
+
+.pair-label {
+    grid-column: 1 / -1;
+    font-size: 0.9em;
+    color: var(--panel-muted);
+}
+
+.pair-color input[type="color"] { width: 100%; height: 2.6em; }
+
+.swap {
+    min-width: 0;
+    width: 2.1em;
+    height: 2.1em;
+    padding: 0;
+    font-size: 1.3em;
+    line-height: 1;
+}
+
+@media (max-width: 560px) {
+    .pair { grid-template-columns: 1fr; align-items: stretch; }
+    .swap { justify-self: center; transform: rotate(90deg); }
+}
+
+.verdict {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1em 2em;
+    margin: 1.5em 0;
+}
+
+.ratio {
+    font-family: var(--mono);
+    font-weight: 300;
+    font-size: clamp(2.5rem, 12vw, 4rem);
+    color: #fff;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.to-one { color: var(--panel-muted); font-size: 0.6em; }
+
+.badges {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0.4em 1.25em;
+    font-size: 0.9em;
+}
+
+.badges li { display: flex; align-items: baseline; gap: 0.5em; }
+
+.level {
+    font-family: var(--mono);
+    font-weight: 700;
+    min-width: 2.6em;
+}
+
+.verdict-word {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    padding: 0.05em 0.55em;
+    border-radius: 999px;
+    margin-left: auto;
+}
+
+.is-pass .verdict-word { background: var(--green-light); color: #1f2a1a; }
+.is-fail .verdict-word { background: var(--danger); color: #2e1010; }
+
+@media (max-width: 420px) {
+    .badges { grid-template-columns: 1fr; }
+}
+
+.sample {
+    border-radius: 12px;
+    padding: 1.1em 1.25em;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sample p { margin: 0; }
+.sample-large { font-size: 24px; margin-bottom: 0.4em !important; }
+.sample-normal { font-size: 16px; line-height: 1.5; }
+
+.status.is-error { color: var(--danger); }
+
+/* Wide screens: the color and the contrast check side by side, so both are
+   in view at once. Last in the file so it wins over the rules above. */
+@media (min-width: 1100px) {
+    .tool-page { max-width: 74em; }
+    .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 3em;
+    }
+    .col + .col {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+        padding-left: 3em;
+        border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cols .status { grid-column: 1 / -1; }
+    /* The swatch as a band above the fields, which get the full width. */
+    .picker { grid-template-columns: 1fr; gap: 1em; }
+    .big-swatch { min-height: 4.5em; }
+    .swatch { font-size: 0.62em; }
+}
