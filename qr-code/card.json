@@ -1,0 +1,7 @@
+{
+  "title": "QR Code Generator",
+  "description": "Type a link or any text and get a QR code to download as PNG or SVG, at any of the four error-correction levels. The encoder is written from the standard for this page (Reed-Solomon, masking and all, no library), and its tests read every code back with a separate decoder.\n\nOne static page of plain HTML, CSS and JavaScript. Nothing you type is sent or stored.",
+  "screenshotAlt": "A link typed into the generator beside its QR code, with error-correction levels L, M, Q and H and Download PNG and SVG buttons",
+  "accent": "qr-code",
+  "category": "utility"
+}

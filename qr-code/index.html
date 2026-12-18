@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Generator</title>
+  <meta name="description" content="Make a QR code from any text or link, and download it as PNG or SVG. Made in your browser, nothing sent anywhere.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="qr-code.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">QR Code Generator</h1>
+  <p class="tool-lede">Type a link or any text and get a QR code to save as PNG or SVG. It&rsquo;s made on this device; what you type isn&rsquo;t sent or stored.</p>
+
+  <div class="panel">
+    <div class="layout">
+      <div class="inputs">
+        <label class="field" for="text">Text or link</label>
+        <textarea id="text" rows="4" spellcheck="false" placeholder="https://example.com/" aria-describedby="info"></textarea>
+
+        <div class="level">
+          <span class="field" id="level-label">Error correction</span>
+          <div class="segmented" role="group" aria-labelledby="level-label">
+            <button type="button" data-level="L" aria-pressed="false" title="Recovers about 7% damage">L</button>
+            <button type="button" data-level="M" aria-pressed="true" title="Recovers about 15% damage">M</button>
+            <button type="button" data-level="Q" aria-pressed="false" title="Recovers about 25% damage">Q</button>
+            <button type="button" data-level="H" aria-pressed="false" title="Recovers about 30% damage">H</button>
+          </div>
+          <p class="muted level-help" id="level-help"></p>
+        </div>
+
+        <p class="info" id="info" aria-live="polite"></p>
+      </div>
+
+      <div class="preview">
+        <canvas id="canvas" width="290" height="290" role="img" aria-label="QR code"></canvas>
+        <div class="downloads">
+          <label class="png-size">PNG size
+            <select id="png-size">
+              <option value="4" data-name="small">small</option>
+              <option value="10" data-name="medium" selected>medium</option>
+              <option value="20" data-name="large">large</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn--primary" id="dl-png" disabled>Download PNG</button>
+          <button type="button" class="btn" id="dl-svg" disabled>Download SVG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="keys">Scan it with a phone camera to check it before you print it.</p>
+</div>
+
+<script src="site.js"></script>
+<script src="qr.js"></script>
+<script src="qr-code.js"></script>
+</body>
+</html>
