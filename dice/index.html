@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dice &amp; Coin</title>
+  <meta name="description" content="Roll any mix of dice, with notation like 3d6+2 or 2d20kh1, or flip a coin. Fair, cryptographic randomness in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="dice.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Dice &amp; Coin</h1>
+  <p class="tool-lede">Tap dice to add them, or type notation like <code>3d6+2</code> or <code>2d20kh1</code>. Every face is equally likely.</p>
+
+  <div class="panel">
+    <div class="dice-picks" role="group" aria-label="Add a die">
+      <button type="button" class="die-btn" data-sides="4">d4</button>
+      <button type="button" class="die-btn" data-sides="6">d6</button>
+      <button type="button" class="die-btn" data-sides="8">d8</button>
+      <button type="button" class="die-btn" data-sides="10">d10</button>
+      <button type="button" class="die-btn" data-sides="12">d12</button>
+      <button type="button" class="die-btn" data-sides="20">d20</button>
+      <button type="button" class="die-btn" data-sides="100">d100</button>
+    </div>
+
+    <form class="roll-form" id="roll-form" autocomplete="off" novalidate>
+      <label class="visually-hidden" for="notation">Dice to roll</label>
+      <input type="text" id="notation" spellcheck="false" autocapitalize="off" placeholder="e.g. 3d6+2" maxlength="200" aria-describedby="error">
+      <button type="submit" class="btn btn--primary" id="roll">Roll</button>
+      <button type="button" class="btn" id="clear">Clear</button>
+    </form>
+    <p class="error" id="error" role="alert"></p>
+
+    <div class="result" id="result" aria-live="polite">
+      <div class="total" id="total">–</div>
+      <div class="breakdown" id="breakdown"></div>
+      <p class="range muted" id="range"></p>
+    </div>
+
+    <div class="coin-row">
+      <div class="coin" id="coin" aria-hidden="true"><span>H</span></div>
+      <button type="button" class="btn" id="flip">Flip a coin</button>
+      <p class="coin-result" id="coin-result" aria-live="polite"></p>
+    </div>
+
+    <div class="history-head">
+      <h2>History</h2>
+      <button type="button" class="chip" id="clear-history">Clear</button>
+    </div>
+    <ol class="history" id="history" aria-label="Recent rolls"></ol>
+  </div>
+
+  <p class="keys"><kbd>R</kbd> roll again &nbsp; <kbd>F</kbd> flip a coin &nbsp; <kbd>Enter</kbd> in the box rolls</p>
+</div>
+
+<script src="site.js"></script>
+<script src="notation.js"></script>
+<script src="dice.js"></script>
+</body>
+</html>
