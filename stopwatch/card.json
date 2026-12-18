@@ -1,0 +1,7 @@
+{
+  "title": "Stopwatch & Timer",
+  "description": "A stopwatch with laps, and a countdown timer with presets, an alarm and the time left in the tab title. Keyboard shortcuts for everything, and it keeps exact time in a background tab.\n\nOne static page of plain HTML, CSS and JavaScript.",
+  "screenshotAlt": "The stopwatch stopped at 5.68 seconds with four laps, the fastest in green and the slowest in amber",
+  "accent": "stopwatch",
+  "category": "utility"
+}

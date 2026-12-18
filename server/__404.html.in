@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Not found</title>
+  <style>
+    body { font-family: ui-monospace, "JetBrains Mono", monospace; background: #fffcf3; color: #555;
+           display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; }
+    h1 { font-weight: 400; color: #333; }
+    a { color: #549934; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Nothing here</h1>
+    <p>There's no app at this address.</p>
+    <p><a href="${HOME_URL}">See all the apps &rarr;</a></p>
+  </main>
+</body>
+</html>

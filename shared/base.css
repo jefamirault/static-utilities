@@ -1,0 +1,317 @@
+/* Shared look for every app in this repo (each app links it as base.css, a
+   symlink to shared/base.css that deploy.sh ships as a real file): a warm
+   off-white page, a dark .panel "device" with light text, a green accent,
+   JetBrains Mono for anything that reads like a display. Each app adds its
+   own stylesheet on top. This file is shared: change it only on purpose, for
+   every app at once. */
+@import 'https://fonts.googleapis.com/css?family=Roboto:300,400,500';
+@import 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap';
+
+:root {
+    --page: #fffcf3;
+    --ink: #555;
+    --ink-strong: #333;
+    --panel: #2c3142;
+    --panel-raised: #3a4054;
+    --panel-ink: #e8e8e8;
+    --panel-muted: #9aa0ae;
+    --green: #549934;
+    --green-light: #a8d98a;
+    --warn: #f0b35a;
+    --danger: #ef7a7a;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+    color: var(--ink);
+    background: rgba(255, 191, 0, 0.06);
+    margin: 0;
+    line-height: 1.4;
+}
+
+a { color: var(--green); }
+
+.tool-page {
+    max-width: 44em;
+    margin: 0 auto;
+    padding: 1.5em 1.25em 3em;
+}
+
+.tool-nav {
+    display: flex;
+    gap: 1.25em;
+    font-family: var(--mono);
+    font-size: 0.85em;
+}
+
+.tool-nav a {
+    color: #888;
+    text-decoration: none;
+}
+
+.tool-nav a:hover,
+.tool-nav a:focus-visible { color: var(--green); }
+
+.tool-title {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 2em;
+    color: var(--ink-strong);
+    margin: 0.6em 0 0.2em;
+}
+
+.tool-lede {
+    margin: 0 0 1.5em;
+    color: #777;
+}
+
+/* The dark "device" every tool lives in. */
+.panel {
+    background: var(--panel);
+    color: var(--panel-ink);
+    border-radius: 16px;
+    padding: 1.5em;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Buttons inside a panel. */
+.btn {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 1em;
+    min-width: 7em;
+    padding: 0.7em 1.2em;
+    border-radius: 999px;
+    border: 1px solid var(--panel-muted);
+    background: transparent;
+    color: var(--panel-ink);
+    cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.btn:hover:not(:disabled) { border-color: var(--panel-ink); }
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.btn--primary {
+    background: var(--green-light);
+    border-color: var(--green-light);
+    color: #1f2a1a;
+}
+
+.btn--primary:hover:not(:disabled) {
+    background: #c2eaa9;
+    border-color: #c2eaa9;
+}
+
+.btn--stop {
+    background: var(--warn);
+    border-color: var(--warn);
+    color: #2e2210;
+}
+
+.btn--stop:hover:not(:disabled) {
+    background: #f6c886;
+    border-color: #f6c886;
+}
+
+.btn:focus-visible,
+.segmented button:focus-visible {
+    outline: 2px solid var(--green-light);
+    outline-offset: 3px;
+}
+
+/* A pill-shaped group of mutually exclusive buttons (tabs, modes). */
+.segmented {
+    display: inline-flex;
+    padding: 0.25em;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.segmented button {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.9em;
+    padding: 0.45em 1em;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--panel-muted);
+    cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"],
+.segmented button[aria-selected="true"] {
+    background: var(--panel-raised);
+    color: var(--panel-ink);
+}
+
+.keys {
+    margin-top: 1.25em;
+    font-size: 0.85em;
+    color: #888;
+}
+
+kbd {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.45em;
+    border: 1px solid #ccc;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ink-strong);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Keyboard hints mean nothing on a touch screen. */
+@media (hover: none) {
+    .keys { display: none; }
+}
+
+/* ── Form controls inside a panel ──────────────────────────────────────── */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    font-size: 0.9em;
+    color: var(--panel-muted);
+}
+
+.panel input[type="text"],
+.panel input[type="number"],
+.panel input[type="search"],
+.panel input[type="url"],
+.panel input[type="password"],
+.panel input[type="datetime-local"],
+.panel input[type="date"],
+.panel input[type="time"],
+.panel select,
+.panel textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 0.55em 0.75em;
+    min-width: 0;
+    color-scheme: dark;
+}
+
+.panel textarea {
+    font-family: var(--mono);
+    line-height: 1.45;
+    resize: vertical;
+    width: 100%;
+}
+
+.panel input:focus,
+.panel select:focus,
+.panel textarea:focus {
+    outline: none;
+    border-color: var(--green-light);
+}
+
+.panel input[type="range"] {
+    accent-color: var(--green-light);
+    width: 100%;
+}
+
+.panel input[type="checkbox"],
+.panel input[type="radio"] {
+    accent-color: var(--green-light);
+}
+
+/* ── Layout helpers ────────────────────────────────────────────────────── */
+
+.stack { display: flex; flex-direction: column; gap: 1em; }
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75em;
+}
+
+.row > .grow { flex: 1 1 10em; }
+
+.center { text-align: center; justify-content: center; }
+
+/* Monospace result box (generated passwords, formatted output…). */
+.output {
+    font-family: var(--mono);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    padding: 0.85em 1em;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    color: #fff;
+}
+
+/* One-line status under a game or tool; give it aria-live="polite". */
+.status {
+    font-family: var(--mono);
+    text-align: center;
+    min-height: 1.5em;
+    margin: 1em 0;
+}
+
+.muted { color: var(--panel-muted); }
+
+/* A square board of equal cells: set --cols (and optionally --size) on it,
+   fill it with <button class="cell"> elements. */
+.grid-board {
+    --cols: 4;
+    --size: min(100%, 24em);
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    gap: 6px;
+    width: var(--size);
+    aspect-ratio: 1;
+    margin: 0 auto;
+}
+
+/* Small pill buttons (presets, quick picks). */
+.chip {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.85em;
+    padding: 0.35em 0.9em;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: transparent;
+    color: var(--panel-muted);
+    cursor: pointer;
+}
+
+.chip:hover,
+.chip:focus-visible,
+.chip[aria-pressed="true"] {
+    color: var(--panel-ink);
+    border-color: var(--panel-muted);
+    outline: none;
+}

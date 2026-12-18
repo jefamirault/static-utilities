@@ -1,0 +1,35 @@
+# Every app at https://<slug>.${APPS_DOMAIN}/ — final stage, HTTPS.
+# Rendered by server/render.sh. The certificate is the one multi-name
+# certificate "${CERT_NAME}" (add-certificate-names.sh). Names that aren't on
+# it get a browser TLS warning: add every app's name when it is first deployed.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ~^(?<app>[a-z0-9-]+)\.${APPS_DOMAIN_RE}$;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root ${APPS_ROOT}/_acme;
+        default_type text/plain;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name ~^(?<app>[a-z0-9-]+)\.${APPS_DOMAIN_RE}$;
+
+    ssl_certificate     /etc/letsencrypt/live/${CERT_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${CERT_NAME}/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    root ${APPS_ROOT}/$app;
+    index index.html;
+    access_log /var/log/nginx/apps_access.log;
+    error_log  /var/log/nginx/apps_error.log warn;
+
+    include snippets/apps-common.conf;
+}

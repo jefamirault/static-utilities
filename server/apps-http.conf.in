@@ -1,0 +1,25 @@
+# Every app at https://<slug>.${APPS_DOMAIN}/ — first stage, plain HTTP.
+# Install this, deploy the apps, issue the certificate (add-certificate-names.sh),
+# then replace it with apps-https.conf. Rendered by server/render.sh.
+#
+# The regex below only catches names that no other server block claims:
+# exact server_names (the portfolio, existing subdomains) always win in nginx.
+# A name with no app folder gets the friendly 404 page.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ~^(?<app>[a-z0-9-]+)\.${APPS_DOMAIN_RE}$;
+
+    root ${APPS_ROOT}/$app;
+    index index.html;
+    access_log /var/log/nginx/apps_access.log;
+    error_log  /var/log/nginx/apps_error.log warn;
+
+    # Let's Encrypt HTTP-01 challenges for the shared certificate.
+    location ^~ /.well-known/acme-challenge/ {
+        root ${APPS_ROOT}/_acme;
+        default_type text/plain;
+    }
+
+    include snippets/apps-common.conf;
+}

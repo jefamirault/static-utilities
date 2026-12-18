@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch &amp; Timer</title>
+  <meta name="description" content="A simple stopwatch with laps and a countdown timer with an alarm. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="stopwatch.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Stopwatch &amp; Timer</h1>
+  <p class="tool-lede">Time something, or count down to it. Nothing to install, nothing sent anywhere.</p>
+
+  <div class="panel">
+    <div class="segmented tabs" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" id="tab-stopwatch" aria-controls="pane-stopwatch" aria-selected="true">Stopwatch</button>
+      <button type="button" role="tab" id="tab-timer" aria-controls="pane-timer" aria-selected="false" tabindex="-1">Timer</button>
+    </div>
+
+    <!-- Stopwatch -->
+    <section id="pane-stopwatch" role="tabpanel" aria-labelledby="tab-stopwatch">
+      <div class="readout" id="sw-readout" role="timer" aria-live="off">00:00.00</div>
+      <div class="controls">
+        <button type="button" class="btn" id="sw-secondary" disabled>Lap</button>
+        <button type="button" class="btn btn--primary" id="sw-primary">Start</button>
+      </div>
+      <ol class="laps" id="sw-laps" aria-label="Laps"></ol>
+    </section>
+
+    <!-- Timer -->
+    <section id="pane-timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
+      <!-- novalidate: Enter goes through the same forgiving parsing as the
+           Start button, not the browser's min/max tooltips. The hidden submit
+           button is what makes Enter in a field submit the form at all. -->
+      <form class="timer-setup" id="tm-setup" autocomplete="off" novalidate>
+        <button type="submit" class="visually-hidden" tabindex="-1">Start</button>
+        <div class="fields">
+          <label><input type="number" id="tm-h" aria-label="Hours" min="0" max="99" inputmode="numeric"><span>h</span></label>
+          <label><input type="number" id="tm-m" aria-label="Minutes" min="0" max="999" inputmode="numeric"><span>m</span></label>
+          <label><input type="number" id="tm-s" aria-label="Seconds" min="0" max="9999" inputmode="numeric"><span>s</span></label>
+        </div>
+        <div class="presets" aria-label="Presets">
+          <button type="button" class="chip" data-minutes="1">1 min</button>
+          <button type="button" class="chip" data-minutes="3">3 min</button>
+          <button type="button" class="chip" data-minutes="5">5 min</button>
+          <button type="button" class="chip" data-minutes="10">10 min</button>
+          <button type="button" class="chip" data-minutes="25">25 min</button>
+        </div>
+      </form>
+      <div class="readout" id="tm-readout" role="timer" aria-live="off" hidden>05:00</div>
+      <div class="progress" id="tm-progress" hidden><span></span></div>
+      <p class="done" id="tm-done" role="alert" hidden>Time&rsquo;s up!</p>
+      <div class="controls">
+        <button type="button" class="btn" id="tm-secondary" disabled>Reset</button>
+        <button type="button" class="btn btn--primary" id="tm-primary">Start</button>
+        <button type="button" class="btn" id="tm-plus" hidden>+1 min</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="keys"><kbd>Space</kbd> start / pause &nbsp; <kbd>L</kbd> lap &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>T</kbd> switch mode</p>
+</div>
+
+<script src="site.js"></script>
+<script src="time.js"></script>
+<script src="stopwatch.js"></script>
+</body>
+</html>

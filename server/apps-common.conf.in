@@ -1,0 +1,32 @@
+# Shared by the HTTP and HTTPS app blocks (installed as
+# /etc/nginx/snippets/apps-common.conf). Same caching and headers as the
+# /launch template: short TTLs, because nothing here is cache-busted.
+include snippets/security-headers.conf;
+
+# No folder for this name (or a missing file): the friendly 404 page.
+error_page 404 /__404.html;
+location = /__404.html {
+    root ${APPS_ROOT}/_errors;
+    internal;
+}
+
+location / {
+    try_files $uri $uri/ =404;
+}
+
+location = /index.html {
+    add_header Cache-Control "no-cache";
+    include snippets/security-headers.conf;
+}
+location ~* \.(js|css|json)$ {
+    add_header Cache-Control "public, max-age=3600, must-revalidate";
+    include snippets/security-headers.conf;
+}
+
+gzip on;
+gzip_types text/css application/javascript application/json image/svg+xml;
+
+# Dotfiles (.source markers and friends) are never served.
+location ~ /\. {
+    deny all;
+}
