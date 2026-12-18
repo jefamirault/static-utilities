@@ -1,0 +1,7 @@
+{
+  "title": "JSON Formatter",
+  "description": "Formats JSON with 2 or 4 spaces or tabs, minifies it, sorts keys, and validates it with a clear message and the exact line and column of any mistake (trailing commas, single quotes, missing commas). Big numbers and strings stay exactly as written, and a 1 MB file formats in a blink.\n\nOne static page of plain HTML, CSS and JavaScript. Your JSON never leaves the browser.",
+  "screenshotAlt": "A minified JSON object formatted with two-space indentation, keys sorted, with a green Valid JSON status line",
+  "accent": "json",
+  "category": "utility"
+}
