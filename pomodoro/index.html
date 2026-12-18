@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  <meta name="description" content="A focus timer that alternates work sessions with short and long breaks, with a chime at each switch. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="pomodoro.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Pomodoro Timer</h1>
+  <p class="tool-lede">Work in focused stretches with breaks in between. A chime marks each switch, and the time left shows in the tab title.</p>
+
+  <div class="panel" id="panel" data-phase="work">
+    <div class="segmented phases" role="group" aria-label="Phase">
+      <button type="button" data-phase="work" aria-pressed="true">Focus</button>
+      <button type="button" data-phase="short" aria-pressed="false">Short<span class="phase-extra"> break</span></button>
+      <button type="button" data-phase="long" aria-pressed="false">Long<span class="phase-extra"> break</span></button>
+    </div>
+
+    <div class="readout" id="readout" role="timer" aria-live="off">25:00</div>
+    <div class="progress" id="progress"><span></span></div>
+
+    <div class="cycle">
+      <ol class="dots" id="dots" aria-hidden="true"></ol>
+      <p class="cycle-text" id="cycle-text">Session 1 of 4</p>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+
+    <div class="controls">
+      <button type="button" class="btn" id="reset">Reset</button>
+      <button type="button" class="btn btn--primary" id="primary">Start</button>
+      <button type="button" class="btn" id="skip">Skip</button>
+    </div>
+
+    <details class="settings" id="settings">
+      <summary>Settings</summary>
+      <form id="settings-form" autocomplete="off" novalidate>
+        <div class="settings-grid">
+          <label class="field">Focus (min)
+            <input type="number" name="work" min="1" max="180" inputmode="numeric">
+          </label>
+          <label class="field">Short break (min)
+            <input type="number" name="short" min="1" max="60" inputmode="numeric">
+          </label>
+          <label class="field">Long break (min)
+            <input type="number" name="long" min="1" max="120" inputmode="numeric">
+          </label>
+          <label class="field">Long break every
+            <input type="number" name="every" min="1" max="12" inputmode="numeric">
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="auto"> Start the next phase automatically</label>
+        <div class="settings-actions">
+          <button type="button" class="chip" id="defaults">Restore defaults</button>
+        </div>
+      </form>
+    </details>
+  </div>
+
+  <p class="keys"><kbd>Space</kbd> start / pause &nbsp; <kbd>S</kbd> skip &nbsp; <kbd>R</kbd> reset</p>
+</div>
+
+<script src="site.js"></script>
+<script src="time.js"></script>
+<script src="cycle.js"></script>
+<script src="pomodoro.js"></script>
+</body>
+</html>
