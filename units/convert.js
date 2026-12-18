@@ -177,12 +177,14 @@
   // Loose number parsing for a text field: spaces, underscores and
   // apostrophes as digit groups ("1 000", "1'000"), "1,000.5" and "1.000,5",
   // a lone decimal comma ("2,5"), e-notation ("1.5e-7", "3E8"), a leading
-  // "+", and "×10^n". A lone comma followed by exactly three digits ("1,000")
-  // is a thousands separator. Returns a finite number or null.
+  // "+", and "×10^n". A lone comma followed by exactly three digits
+  // after a first group of 1–3 digits ("1,000", not "0,125") is a thousands
+  // separator. Unicode minus signs count as "-" anywhere ("1.5e\u22127").
+  // Returns a finite number or null.
   function parseNumber(text) {
     let s = String(text == null ? '' : text).trim()
       .replace(/[\s_'\u00a0\u202f]/g, '')
-      .replace(/^\u2212/, '-')
+      .replace(/\u2212/g, '-')
       .replace(/(?:\u00d7|x|\*)10\^?/i, 'e');
     if (!s) return null;
     const comma = s.lastIndexOf(',');
@@ -192,7 +194,10 @@
       s = comma > dot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
     } else if (comma >= 0) {
       const groups = s.split(',');
-      const thousands = groups.length > 1 && groups.slice(1).every(function (g, i, all) {
+      // Grouping needs a first group of 1–3 digits that doesn't start with 0:
+      // "0,125", ",123" and "1234,567" are decimal commas.
+      const thousands = groups.length > 1 && /^[+-]?[1-9]\d{0,2}$/.test(groups[0]) &&
+        groups.slice(1).every(function (g, i, all) {
         return i === all.length - 1 ? /^\d{3}(e[+-]?\d+)?$/i.test(g) : /^\d{3}$/.test(g);
       });
       if (thousands) s = groups.join('');

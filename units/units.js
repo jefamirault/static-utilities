@@ -59,9 +59,11 @@
     return unit.name + ' (' + unit.symbol + ')';
   }
 
-  // Plural for the sentence: "1 inch", "2 inches", "0.5 feet".
-  function named(unit, n) {
-    if (Math.abs(n) === 1) return unit.name;
+  // Plural for the sentence: "1 inch", "2 inches", "0.5 feet". Decided on
+  // the number as displayed: 2.54 cm is 1.0000000000000002 in, shown as "1",
+  // so it reads "1 inch".
+  function named(unit, shown) {
+    if (shown === '1' || shown === '-1') return unit.name;
     const special = { foot: 'feet', 'degree Celsius': 'degrees Celsius', 'degree Fahrenheit': 'degrees Fahrenheit',
       'degree Rankine': 'degrees Rankine', inch: 'inches', kelvin: 'kelvin', 'square foot': 'square feet',
       'cubic foot': 'cubic feet', 'square inch': 'square inches', 'cubic inch': 'cubic inches',
@@ -128,7 +130,9 @@
     const result = U.convert(n, state.cat, from.id, to.id);
     dst.input.value = U.format(result);
     status.classList.remove('is-error');
-    status.textContent = U.format(n) + ' ' + named(from, n) + ' = ' + U.format(result) + ' ' + named(to, result);
+    const a = U.format(n);
+    const b = U.format(result);
+    status.textContent = a + ' ' + named(from, a) + ' = ' + b + ' ' + named(to, b);
     drawTable(n, from);
   }
 
@@ -137,6 +141,10 @@
   function drawTable(n, from) {
     const c = U.category(state.cat);
     const target = sides[other(state.source)].select.value;
+    // Rebuilding the rows would drop keyboard focus to <body>: note which
+    // row's button had it and focus its replacement.
+    const active = document.activeElement;
+    const focusedUnit = active && active.classList.contains('pick') && table.contains(active) ? active.dataset.unit : null;
     table.textContent = '';
     c.units.forEach(function (unit) {
       const tr = document.createElement('tr');
@@ -148,6 +156,7 @@
       pick.type = 'button';
       pick.className = 'pick';
       pick.textContent = unit.name;
+      pick.dataset.unit = unit.id;
       pick.setAttribute('aria-label', 'Convert to ' + unit.name);
       pick.addEventListener('click', function () {
         sides[other(state.source)].select.value = unit.id;
@@ -162,6 +171,7 @@
       sym.textContent = unit.symbol;
       tr.append(th, td, sym);
       table.appendChild(tr);
+      if (unit.id === focusedUnit) pick.focus();
     });
   }
 

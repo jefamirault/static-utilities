@@ -28,6 +28,11 @@ export default async function (t) {
   t.check('typing on the right converts back', await t.ev(val('val-a')) === '39.37007874', await t.ev(val('val-a')));
   t.check('right side is now the source in the sentence', await t.ev(`${$('status')}.textContent`) === '100 centimeters = 39.37007874 inches');
 
+  // A float-epsilon result that displays as 1 reads as singular.
+  await t.ev(type('val-b', '2.54'));
+  t.check('2.54 cm = 1 inch (singular)', await t.ev(`${$('status')}.textContent`) === '2.54 centimeters = 1 inch', await t.ev(`${$('status')}.textContent`));
+  await t.ev(type('val-b', '100'));
+
   // Changing a unit keeps the number typed and recomputes the other side.
   await t.ev(pickUnit('unit-a', 'ft'));
   t.check('unit change keeps the typed side', await t.ev(`${val('val-b')} + '|' + ${val('val-a')}`) === '100|3.280839895');
@@ -37,11 +42,19 @@ export default async function (t) {
   t.check('junk is flagged', await t.ev(`${$('val-b')}.getAttribute('aria-invalid') === 'true' && ${val('val-a')} === '' && ${$('status')}.classList.contains('is-error')`));
   await t.ev(type('val-b', '1,5'));
   t.check('decimal comma accepted', await t.ev(val('val-a')) === '0.04921259843', await t.ev(val('val-a')));
+  await t.ev(type('val-b', '0,125'));
+  t.check('0,125 is a decimal comma, not 125', await t.ev(`${$('status')}.textContent`).then((x) => x.startsWith('0.125 centimeters =')));
 
   // Clicking a table row makes that unit the target.
   await t.ev(type('val-a', '1'));
   await t.click('#all tr:nth-child(10) .pick'); // mile
   t.check('table row click sets the target unit', await t.ev(`${val('unit-b')} + '|' + ${val('val-b')}`) === 'mi|0.0001893939394', await t.ev(`${val('unit-b')} + '|' + ${val('val-b')}`));
+
+  // Enter on a row's button keeps keyboard focus on that row.
+  await t.ev(`document.querySelector('#all tr:nth-child(9) .pick').focus()`);
+  await t.key('Enter');
+  t.check('Enter on a row sets it and keeps focus there', await t.ev(`${val('unit-b')} + '|' + (document.activeElement.dataset.unit || document.activeElement.tagName)`) === 'yd|yd', await t.ev(`${val('unit-b')} + '|' + (document.activeElement.dataset.unit || document.activeElement.tagName)`));
+  await t.click('#all tr:nth-child(10) .pick'); // back to mile
 
   // Swap button, then S key.
   await t.ev(`${$('swap')}.click()`);
