@@ -1,0 +1,183 @@
+#wc-text {
+    min-height: 12em;
+    font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.55;
+}
+
+/* Character limit: presets, a custom number, and a bar that turns amber
+   near the limit and red past it. */
+.limit { margin: 1em 0 0.25em; }
+
+.limit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em 1em;
+}
+
+.limit-label {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    color: var(--panel-muted);
+}
+
+.limit-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.panel .limit-custom input {
+    width: 6.5em;
+    font-family: var(--mono);
+    font-size: 0.85em;
+    padding: 0.3em 0.7em;
+    border-radius: 999px;
+}
+
+.limit-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 0.75em 0 0.4em;
+    overflow: hidden;
+}
+
+.limit-bar span {
+    display: block;
+    height: 100%;
+    background: var(--green-light);
+    transform-origin: left;
+    transition: transform 120ms ease-out;
+}
+
+.limit-bar.is-near span { background: var(--warn); }
+.limit-bar.is-over span { background: var(--danger); }
+
+.limit-text {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.85em;
+    color: var(--panel-muted);
+}
+
+.limit-text.is-over { color: var(--danger); }
+
+/* The counts: two big tiles, then the rest in a grid that reflows. */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6em;
+    margin: 1.25em 0 0;
+}
+
+.stat {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 0.6em 0.8em;
+    min-width: 0;
+}
+
+.stat dt {
+    font-size: 0.8em;
+    color: var(--panel-muted);
+}
+
+.stat dd {
+    margin: 0.15em 0 0;
+    font-family: var(--mono);
+    font-size: 1.15em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.stat--big dd {
+    font-size: clamp(1.6rem, 7vw, 2.25rem);
+    font-weight: 300;
+    color: var(--green-light);
+}
+
+@media (min-width: 560px) {
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stat--big, .stat--wide { grid-column: span 2; }
+}
+
+/* Most frequent words. */
+.top { margin-top: 1.5em; }
+
+.top-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5em 1em;
+}
+
+.top h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 1em;
+    color: var(--panel-ink);
+}
+
+.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: 0.9em;
+    color: var(--panel-muted);
+    cursor: pointer;
+}
+
+.top-list {
+    list-style: none;
+    margin: 0.75em 0 0;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 0.9em;
+}
+
+.top-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 9em) 1fr auto;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.2em 0;
+}
+
+.top-word {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.top-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(168, 217, 138, 0.55);
+    transform: scaleX(var(--share, 0));
+    transform-origin: left;
+}
+
+.top-count {
+    color: var(--panel-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.top-empty { margin: 0.75em 0 0; font-size: 0.9em; }
+
+.controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.25em;
+}
+
+.note {
+    margin-top: 1.25em;
+    font-size: 0.85em;
+    color: #888;
+}

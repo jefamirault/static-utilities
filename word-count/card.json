@@ -1,0 +1,7 @@
+{
+  "title": "Word Counter",
+  "description": "Counts words, characters, sentences, paragraphs and lines as you type, with reading and speaking time, a character limit with a progress bar, and your most frequent words. Emoji and accented letters count as one character, and it finds words in Chinese, Japanese and Thai too.\n\nOne static page of plain HTML, CSS and JavaScript. Your text never leaves the browser.",
+  "screenshotAlt": "A two-paragraph passage counted at 71 words and 347 characters, with a 500-character limit bar and a list of the most frequent words",
+  "accent": "word-count",
+  "category": "utility"
+}
