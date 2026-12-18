@@ -69,14 +69,15 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
 # ── Each app: copy symlinks as real files (base.css, site.js…), drop the
-#    portfolio-card sources, add the stamp and the owner marker ─────────────
+#    card sources (card.json, logo.svg), add the stamp and the owner marker.
+#    card/ ships: the portfolio's tiles load their images from there. ───────
 for app in "${APPS[@]}"; do
   echo "── $app → https://$app.$APPS_DOMAIN/"
   mkdir -p "$STAGE/$app"
   printf '%s\n' "$STAMP" > "$STAGE/$app/deploy.json"
   printf '%s\n' "$REPO" > "$STAGE/$app/.source"
   rsync -a --copy-links \
-    --exclude 'card/' --exclude 'card.json' --exclude 'logo.svg' --exclude '.DS_Store' \
+    --exclude 'card.json' --exclude 'logo.svg' --exclude '.DS_Store' \
     "$app/" "$STAGE/$app/"
   rsync -avz --delete --mkpath "${DRY[@]}" "$STAGE/$app/" "$SSH:$REMOTE_PATH/$app/"
 done

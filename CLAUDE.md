@@ -30,7 +30,8 @@ shared/site.js    the ONE place naming the site ("← All apps" link target)
 <app>/index.html, <app>.css, <app>.js       the page
 <app>/<logic>.js  DOM-free rules: browser global AND CommonJS module (tests require it)
 <app>/base.css, <app>/site.js               symlinks to ../shared/ (deploy copies the file)
-<app>/card.json, logo.svg, card/            the app's portfolio card (not deployed)
+<app>/card.json, logo.svg                   the app's portfolio card (not deployed)
+<app>/card/logo.png, card/screenshot.png    card images: deployed, the portfolio tile loads them
 test/<app>.test.js, test/browser/<app>.mjs, test/browser/<app>.card.mjs
 dev/              test and image tooling (not deployed)
 ```
@@ -80,6 +81,8 @@ the app's own CSS/JS and say so in the PR.
 
 ## The portfolio cards
 
-Each app's `card.json` and `card/` images become a tile on the portfolio site (the
-`jefamirault` repo, `dev/apps-content.py`), in the Utilities or Games grid by `category`.
+Each app's `card.json` becomes a tile on the portfolio site (the `jefamirault` repo,
+`dev/apps-content.py`), in the Utilities or Games grid by `category`. The tile links to
+`https://<folder>.<APPS_DOMAIN>/` and loads its images from that app's deployed `card/`, so
+deploy the app before its tile goes live, and redeploy it to update a screenshot.
 The tile's color is the `.accent--<folder>` rule in the portfolio's `style.css`.
