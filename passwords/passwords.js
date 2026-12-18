@@ -92,7 +92,7 @@
     const s = read();
     el.lengthOut.textContent = s.password.length;
     el.wordsOut.textContent = s.passphrase.words;
-    // Unticking the last class would leave nothing to draw from: keep it.
+    // A fallback (saved settings with no class, say): lower case.
     if (!CLASS_BOXES.some(function (name) { return el[name].checked; })) el.lower.checked = s.password.lower = true;
 
     const bits = mode === 'password' ? G.passwordEntropy(s.password) : G.passphraseEntropy(s.passphrase, WORDS.length);
@@ -166,7 +166,15 @@
     e.preventDefault();
     generate();
   });
-  el.form.addEventListener('input', generate);
+  // Unticking the only class left would leave nothing to draw from: tick it
+  // straight back, so the box clicked is the one that stays on.
+  el.form.addEventListener('input', function (e) {
+    if (CLASS_BOXES.some(function (name) { return el[name] === e.target; }) &&
+        !CLASS_BOXES.some(function (name) { return el[name].checked; })) {
+      e.target.checked = true;
+    }
+    generate();
+  });
 
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;

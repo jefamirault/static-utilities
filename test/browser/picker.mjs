@@ -4,6 +4,11 @@ const NAMES = ['Ann', 'Bo', 'Cy', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal', 'Ivy', 'Jo'
 const setList = (t, lines) => t.ev(`(() => { const l = ${$('list')}; l.value = ${JSON.stringify(lines.join('\n'))}; l.dispatchEvent(new Event('input', { bubbles: true })); })()`);
 const listItems = (sel) => `[...document.querySelectorAll('${sel}')].map((li) => li.textContent)`;
 
+// dev/cdp.mjs's fitsWidth() compares with window.innerWidth, which mobile
+// emulation widens to fit overflowing content; compare with the width asked
+// for instead.
+const fits = async (t, w) => (await t.ev('document.documentElement.scrollWidth')) <= w;
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -100,9 +105,11 @@ export default async function (t) {
     await t.go(t.url());
     await setList(t, [...NAMES, 'Maximiliana-Wolfeschlegelsteinhausen', 'x'.repeat(80)]);
     await t.click('#make-teams');
-    t.check(`fits ${w}px (teams)`, await t.fitsWidth());
+    t.check(`fits ${w}px (teams)`, await fits(t, w));
     await t.ev(`document.getElementById('n').value = '12'`);
     await t.click('#pick-n');
-    t.check(`fits ${w}px (picks)`, await t.fitsWidth());
+    t.check(`fits ${w}px (picks)`, await fits(t, w));
+    const spill = await t.ev(`[...document.querySelectorAll('.actions button')].filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent)`);
+    t.check(`no button label spills out at ${w}px`, spill.length === 0, spill.join(', '));
   }
 }

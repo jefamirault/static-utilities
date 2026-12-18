@@ -119,7 +119,7 @@
   function pickOne() {
     const list = items();
     if (needs(list, 1)) return;
-    const index = P.pickIndices(list.length, 1)[0];
+    const index = P.randomBelow(list.length);
     const winner = list[index];
     clearOut();
     const big = document.createElement('p');
@@ -151,7 +151,7 @@
     const tick = function () {
       if (step >= steps) return land();
       let i;
-      do { i = P.pickIndices(list.length, 1)[0]; } while (i === last);
+      do { i = P.randomBelow(list.length); } while (i === last);
       last = i;
       reel.textContent = list[i];
       step++;

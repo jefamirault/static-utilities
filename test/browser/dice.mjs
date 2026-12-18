@@ -3,6 +3,11 @@ const $ = (id) => `document.getElementById('${id}')`;
 const val = (id) => `${$(id)}.value`;
 const text = (id) => `${$(id)}.textContent`;
 
+// dev/cdp.mjs's fitsWidth() compares with window.innerWidth, which mobile
+// emulation widens to fit overflowing content; compare with the width asked
+// for instead.
+const fits = async (t, w) => (await t.ev('document.documentElement.scrollWidth')) <= w;
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -30,6 +35,7 @@ export default async function (t) {
   const kept = await t.ev(`[...document.querySelectorAll('#breakdown .face')].map((f) => [Number(f.textContent), !f.classList.contains('is-dropped')])`);
   t.check('Enter rolls, notation tidied', await t.ev(val('notation')) === '2d20kh1+5');
   t.check('one die dropped, the higher kept', kept.length === 2 && kept.filter((k) => k[1]).length === 1 && kept.find((k) => k[1])[0] === Math.max(kept[0][0], kept[1][0]), JSON.stringify(kept));
+  t.check('dice groups are labelled groups', await t.ev(`[...document.querySelectorAll('#breakdown .group')].every((g) => g.getAttribute('role') === 'group' && g.getAttribute('aria-label').includes('(dropped)'))`));
   t.check('total is kept + 5', Number(await t.ev(text('total'))) === Math.max(kept[0][0], kept[1][0]) + 5);
 
   // ── Junk is refused with a message, nothing rolled
@@ -41,6 +47,10 @@ export default async function (t) {
   await t.ev(`${$('notation')}.value = '500d6'`);
   await t.key('Enter');
   t.check('500 dice refused', (await t.ev(text('error'))).includes('100'));
+  await t.click('#clear');
+  t.check('Clear drops the invalid mark', await t.ev(`${$('notation')}.hasAttribute('aria-invalid')`) === false && await t.ev(text('error')) === '');
+  await t.ev(`${$('notation')}.value = 'abc'`);
+  await t.key('Enter');
   await t.click('.die-btn[data-sides="8"]');
   t.check('a die tap replaces junk', await t.ev(val('notation')) === '1d8' && await t.ev(text('error')) === '');
 
@@ -92,6 +102,12 @@ export default async function (t) {
     await t.ev(`${$('notation')}.value = '40d100+20d6kh3-100'`);
     await t.click('#roll');
     await t.click('#flip');
-    t.check(`fits ${w}px (60 dice)`, await t.fitsWidth());
+    t.check(`fits ${w}px (60 dice)`, await fits(t, w));
+    await t.click('#clear');
+    for (const s of [4, 6, 8, 10, 12, 20, 100]) await t.click(`.die-btn[data-sides="${s}"]`);
+    await t.click('#roll');
+    await t.ev(`${$('notation')}.value = '1d4+1d6+1d8+1d10+1d12+1d20+1d100+4d6dl1+2d20kh1+5'`);
+    await t.click('#roll');
+    t.check(`fits ${w}px (every die, long notation in the history)`, await fits(t, w), await t.ev('document.documentElement.scrollWidth'));
   }
 }

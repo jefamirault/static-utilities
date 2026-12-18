@@ -2,6 +2,11 @@
 const $ = (id) => `document.getElementById('${id}')`;
 const results = `[...document.querySelectorAll('#results code')].map((c) => c.textContent)`;
 
+// dev/cdp.mjs's fitsWidth() compares with window.innerWidth, which mobile
+// emulation widens to fit overflowing content; compare with the width asked
+// for instead.
+const fits = async (t, w) => (await t.ev('document.documentElement.scrollWidth')) <= w;
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -27,8 +32,10 @@ export default async function (t) {
   list = await t.ev(results);
   t.check('look-alikes avoided', list.every((p) => !/[Il1|O0]/.test(p)), list.join(' '));
   await t.click('#pw-lower');
+  t.check('only 0–9 left', await t.ev(`!${$('pw-lower')}.checked && ${$('pw-digits')}.checked`));
   await t.click('#pw-digits');
-  t.check('the last class can’t be unticked', await t.ev(`${$('pw-digits')}.checked || ${$('pw-lower')}.checked`));
+  t.check('unticking the last class keeps that box ticked', await t.ev(`${$('pw-digits')}.checked && !${$('pw-lower')}.checked`));
+  t.check('…and the passwords stay digits only', (await t.ev(results)).every((p) => /^[2-9]{12}$/.test(p)), (await t.ev(results)).join(' '));
   await t.ev(`${$('pw-lower')}.checked = true; ${$('pw-digits')}.checked = true; ${$('pw-lower')}.dispatchEvent(new Event('input', { bubbles: true }))`);
 
   // Keyboard: G regenerates, P switches.
@@ -79,8 +86,8 @@ export default async function (t) {
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     await t.ev(`(() => { const r = ${$('pw-length')}; r.value = 128; r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    t.check(`fits ${w}px (128 characters)`, await t.fitsWidth());
+    t.check(`fits ${w}px (128 characters)`, await fits(t, w));
     await t.ev(`${$('mode-passphrase')}.click(); (() => { const r = ${$('pp-words')}; r.value = 12; r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    t.check(`fits ${w}px (12 words)`, await t.fitsWidth());
+    t.check(`fits ${w}px (12 words)`, await fits(t, w));
   }
 }

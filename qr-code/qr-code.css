@@ -49,8 +49,11 @@
 
 #canvas {
     width: 16em;
-    height: 16em;
     max-width: 100%;
+    /* Square at every width: a fixed height would stretch the code once
+       max-width shrinks it on a narrow screen. */
+    height: auto;
+    aspect-ratio: 1;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.06);
     image-rendering: pixelated;

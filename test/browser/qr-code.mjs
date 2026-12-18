@@ -21,6 +21,11 @@ const canvasMatches = `(() => {
   return 'ok v' + qr.version;
 })()`;
 
+// dev/cdp.mjs's fitsWidth() compares with window.innerWidth, which mobile
+// emulation widens to fit overflowing content; compare with the width asked
+// for instead.
+const fits = async (t, w) => (await t.ev('document.documentElement.scrollWidth')) <= w;
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -82,6 +87,8 @@ export default async function (t) {
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     await type(t, 'z'.repeat(200));
-    t.check(`fits ${w}px`, await t.fitsWidth());
+    t.check(`fits ${w}px`, await fits(t, w));
+    const box = await t.ev(`(() => { const r = document.getElementById('canvas').getBoundingClientRect(); return [r.width, r.height]; })()`);
+    t.check(`canvas stays square at ${w}px`, Math.abs(box[0] - box[1]) < 0.5, box.join('×'));
   }
 }

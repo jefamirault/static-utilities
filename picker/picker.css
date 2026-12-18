@@ -162,5 +162,8 @@
     }
 
     .actions .btn { min-width: 0; }
+    /* Pick one and Shuffle share the first row; the rows with a number box
+       get the full width so their buttons keep their labels inside. */
+    .action-row,
     .team-box { grid-column: 1 / -1; }
 }

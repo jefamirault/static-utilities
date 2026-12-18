@@ -84,6 +84,7 @@
       }
       const group = document.createElement('span');
       group.className = 'group';
+      group.setAttribute('role', 'group');
       group.setAttribute('aria-label', t.count + 'd' + t.sides + ': ' + t.rolls.map(function (v, k) { return v + (t.kept[k] ? '' : ' (dropped)'); }).join(', '));
       t.rolls.forEach(function (v, k) {
         const face = document.createElement('span');
@@ -176,6 +177,7 @@
   el.clear.addEventListener('click', function () {
     el.notation.value = '';
     el.error.textContent = '';
+    el.notation.removeAttribute('aria-invalid');
     el.notation.focus();
     store();
   });
