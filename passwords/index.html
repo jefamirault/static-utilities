@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Generator</title>
+  <meta name="description" content="Strong random passwords and passphrases, made in your browser with its cryptographic random generator. Nothing is sent anywhere.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="passwords.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Password Generator</h1>
+  <p class="tool-lede">Random passwords and passphrases, made on this device with its cryptographic random generator. They are never stored or sent anywhere.</p>
+
+  <div class="panel">
+    <div class="mode">
+      <div class="segmented" role="group" aria-label="Kind">
+        <button type="button" id="mode-password" aria-pressed="true">Password</button>
+        <button type="button" id="mode-passphrase" aria-pressed="false">Passphrase</button>
+      </div>
+    </div>
+
+    <form id="options" autocomplete="off" novalidate>
+      <fieldset class="opts" id="opts-password">
+        <legend class="visually-hidden">Password options</legend>
+        <label class="slider">
+          <span>Length <output id="pw-length-out" for="pw-length">20</output></span>
+          <input type="range" id="pw-length" min="8" max="128" value="20">
+        </label>
+        <div class="checks">
+          <label><input type="checkbox" id="pw-lower" checked> a–z</label>
+          <label><input type="checkbox" id="pw-upper" checked> A–Z</label>
+          <label><input type="checkbox" id="pw-digits" checked> 0–9</label>
+          <label><input type="checkbox" id="pw-symbols" checked> !#$%</label>
+          <label class="wide"><input type="checkbox" id="pw-similar"> Avoid look-alikes <span class="glyphs">(I l 1 | O 0)</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="opts" id="opts-passphrase" hidden>
+        <legend class="visually-hidden">Passphrase options</legend>
+        <label class="slider">
+          <span>Words <output id="pp-words-out" for="pp-words">5</output></span>
+          <input type="range" id="pp-words" min="3" max="12" value="5">
+        </label>
+        <div class="checks">
+          <label class="sep">Separator
+            <select id="pp-sep">
+              <option value="-">hyphen -</option>
+              <option value=" ">space</option>
+              <option value=".">period .</option>
+              <option value="_">underscore _</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="pp-cap"> Capitalize</label>
+          <label><input type="checkbox" id="pp-num"> Add a number</label>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <label class="count">How many
+          <select id="count">
+            <option>1</option>
+            <option selected>3</option>
+            <option>5</option>
+            <option>10</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn--primary" id="generate">Generate</button>
+      </div>
+    </form>
+
+    <div class="strength" id="strength">
+      <div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>
+      <p id="entropy"></p>
+    </div>
+
+    <ul class="results" id="results" aria-label="Generated"></ul>
+    <p class="status" id="status" aria-live="polite"></p>
+  </div>
+
+  <p class="keys"><kbd>G</kbd> generate &nbsp; <kbd>C</kbd> copy the first &nbsp; <kbd>P</kbd> password / passphrase</p>
+  <p class="credit">Passphrase words: the <a href="https://www.eff.org/dice">EFF Short Wordlist #1</a> by the Electronic Frontier Foundation, used under <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a>.</p>
+</div>
+
+<script src="site.js"></script>
+<script src="wordlist.js"></script>
+<script src="passgen.js"></script>
+<script src="passwords.js"></script>
+</body>
+</html>
