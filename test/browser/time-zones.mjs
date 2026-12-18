@@ -30,6 +30,7 @@ async function run(t) {
   await t.go(t.url());
 
   t.check('defaults: your zone, UTC and two more', await t.ev(zoneList) === 'America/New_York,UTC,Europe/London,Asia/Tokyo', await t.ev(zoneList));
+  t.check('row time fields use their own size', await t.ev(`getComputedStyle(${row('UTC')}.querySelector('.zone-time')).fontSize`) === '18.4px');
   t.check('your zone marked', await t.ev(`${row('America/New_York')}.classList.contains('is-local')`));
   t.check('live at first', await t.ev(`${$('now')}.getAttribute('aria-pressed')`) === 'true');
   const nowUtc = await t.ev(`new Date().toISOString().slice(11, 16)`);
