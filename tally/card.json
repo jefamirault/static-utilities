@@ -1,0 +1,7 @@
+{
+  "title": "Tally Counter",
+  "description": "Count anything, or keep score: any number of named counters with big buttons, a custom step, undo for removals and resets, and a scoreboard view that sorts by score and highlights the leader. Keys 1 to 9 count without looking, and everything is saved in the browser.\n\nOne static page of plain HTML, CSS and JavaScript.",
+  "screenshotAlt": "A scoreboard of four players sorted by score, the leader outlined in amber",
+  "accent": "tally",
+  "category": "utility"
+}

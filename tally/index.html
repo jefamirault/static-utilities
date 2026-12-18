@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tally Counter</title>
+  <meta name="description" content="Count anything, or keep score: named counters with big buttons, custom steps and a scoreboard view. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="tally.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Tally Counter</h1>
+  <p class="tool-lede">Count people, laps or points. Name each counter, keep score for a game, and pick up where you left off: it&rsquo;s all saved in this browser.</p>
+
+  <div class="panel">
+    <div class="toolbar">
+      <button type="button" class="btn btn--primary" id="add">+ Add counter</button>
+      <label class="step">Step
+        <input type="number" id="step" min="1" max="1000" value="1" inputmode="numeric">
+      </label>
+      <button type="button" class="chip" id="scoreboard" aria-pressed="false">Scoreboard</button>
+      <button type="button" class="chip" id="reset">Reset all</button>
+    </div>
+
+    <ol class="counters" id="counters" aria-label="Counters"></ol>
+    <p class="empty" id="empty" hidden>No counters. Add one to start counting.</p>
+
+    <div class="undo" id="undo-bar" hidden>
+      <span id="undo-text"></span>
+      <button type="button" class="chip" id="undo">Undo</button>
+    </div>
+    <p class="visually-hidden" id="status" aria-live="polite"></p>
+  </div>
+
+  <p class="keys"><kbd>1</kbd>&ndash;<kbd>9</kbd> add to counter 1&ndash;9 &nbsp; <kbd>Shift</kbd>+<kbd>1</kbd>&ndash;<kbd>9</kbd> take away &nbsp; <kbd>A</kbd> add a counter &nbsp; <kbd>U</kbd> undo</p>
+</div>
+
+<script src="site.js"></script>
+<script src="counters.js"></script>
+<script src="tally.js"></script>
+</body>
+</html>
