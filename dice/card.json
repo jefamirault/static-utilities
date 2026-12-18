@@ -1,0 +1,7 @@
+{
+  "title": "Dice & Coin",
+  "description": "Roll any mix of dice by tapping them or typing notation like 3d6+2, 2d20kh1 (advantage) or 4d6dl1, with every die shown and dropped ones struck out. Flip a coin, and keep a short history. Every face is exactly as likely, from the browser's cryptographic random generator.\n\nOne static page of plain HTML, CSS and JavaScript.",
+  "screenshotAlt": "A roll of 4d6dl1+2d20kh1+3 with its total, each die shown and the dropped ones struck out, a flipped coin and a history of recent rolls",
+  "accent": "dice",
+  "category": "utility"
+}

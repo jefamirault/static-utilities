@@ -1,0 +1,218 @@
+.tool-lede code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    color: var(--ink-strong);
+}
+
+/* The die buttons. */
+.dice-picks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5em;
+}
+
+.die-btn {
+    font: inherit;
+    font-family: var(--mono);
+    font-weight: 700;
+    min-width: 3.6em;
+    padding: 0.7em 0.5em;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: var(--panel-raised);
+    color: var(--panel-ink);
+    cursor: pointer;
+    transition: border-color 150ms ease-out, transform 100ms ease-out;
+}
+
+.die-btn:hover { border-color: var(--green-light); }
+.die-btn:active { transform: scale(0.95); }
+
+.die-btn:focus-visible {
+    outline: 2px solid var(--green-light);
+    outline-offset: 3px;
+}
+
+.roll-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    margin-top: 1.25em;
+}
+
+.roll-form #notation {
+    flex: 1 1 10em;
+    font-family: var(--mono);
+    font-size: 1.15rem;
+}
+
+.roll-form .btn { min-width: 5.5em; }
+
+.error {
+    min-height: 1.3em;
+    margin: 0.5em 0 0;
+    font-size: 0.9em;
+    color: var(--danger);
+}
+
+/* The result: the total big, the dice below it. */
+.result {
+    text-align: center;
+    padding: 0.5em 0 1em;
+}
+
+.total {
+    font-family: var(--mono);
+    font-weight: 300;
+    font-size: clamp(3rem, 16vw, 5.5rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.breakdown {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45em;
+    margin-top: 0.6em;
+    font-family: var(--mono);
+}
+
+.breakdown .group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35em;
+}
+
+.face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.3em;
+    height: 2.3em;
+    padding: 0 0.3em;
+    border-radius: 8px;
+    background: var(--panel-ink);
+    color: var(--panel);
+    font-weight: 700;
+    animation: tumble 350ms ease-out both;
+}
+
+.face.is-max { background: var(--green-light); }
+.face.is-min { background: var(--warn); }
+
+.face.is-dropped {
+    background: transparent;
+    color: var(--panel-muted);
+    border: 1px dashed var(--panel-muted);
+    text-decoration: line-through;
+}
+
+.op, .mod { color: var(--panel-muted); font-size: 1.1em; }
+.mod { color: var(--panel-ink); }
+
+.range {
+    margin: 0.75em 0 0;
+    font-family: var(--mono);
+    font-size: 0.8em;
+    min-height: 1.2em;
+}
+
+@keyframes tumble {
+    from { transform: rotate(-90deg) scale(0.6); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+/* The coin. */
+.coin-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1em;
+    padding: 1.25em 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.coin {
+    width: 3.2em;
+    height: 3.2em;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 1.1em;
+    color: #3a2a08;
+    background: radial-gradient(circle at 35% 30%, #ffe3a6, var(--warn) 60%, #c98a2c);
+    box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.12);
+}
+
+.coin[data-side="tails"] {
+    background: radial-gradient(circle at 35% 30%, #f2f2f2, #c9ccd4 60%, #8e93a0);
+    color: #2c3142;
+}
+
+.coin.is-flipping { animation: flip 600ms ease-in-out; }
+
+@keyframes flip {
+    0% { transform: translateY(0) rotateX(0); }
+    50% { transform: translateY(-0.9em) rotateX(900deg) scale(1.1); }
+    100% { transform: translateY(0) rotateX(1800deg); }
+}
+
+.coin-result {
+    margin: 0;
+    min-width: 4em;
+    font-family: var(--mono);
+    font-size: 1.2em;
+    color: #fff;
+}
+
+/* History: newest first. */
+.history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1em;
+}
+
+.history-head h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 0.9em;
+    color: var(--panel-muted);
+}
+
+.history {
+    list-style: none;
+    margin: 0.5em 0 0;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 0.9em;
+}
+
+.history li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1em;
+    align-items: baseline;
+    padding: 0.45em 0.25em;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.history .h-detail {
+    color: var(--panel-muted);
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.history .h-value { color: #fff; font-weight: 700; }
