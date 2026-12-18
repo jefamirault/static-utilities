@@ -94,7 +94,17 @@ export default async function (t) {
   for (const w of [320, 390]) {
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
+    await t.ev('localStorage.clear()');
+    await t.go(t.url());
     await t.ev(`${type('bill', '12345678.90')}; ${type('tax', '1000')}; ${type('people', '7')}`);
     t.check(`fits ${w}px`, await t.fitsWidth());
+    // Mobile emulation can widen innerWidth to the content, so fitsWidth()
+    // alone misses overflow: compare with the real width. The largest bill,
+    // 99 people, an uneven split and a custom tip.
+    await t.ev(`${type('bill', '99,999,999.99')}; ${type('tax', '9,999,999.99')}; ${type('people', '99')}; ${type('custom', '17.25')}`);
+    const sw = await t.ev(`document.documentElement.scrollWidth`);
+    t.check(`no overflow at ${w}px with a huge bill (scrollWidth ${sw})`, sw <= w);
+    const total = await t.ev(`document.getElementById('r-total').textContent`);
+    t.check(`huge bill computed at ${w}px`, total === '$117,249,999.99', total);
   }
 }

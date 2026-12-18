@@ -100,5 +100,12 @@ export default async function (t) {
     await t.click('#cats [data-cat="energy"]');
     await t.ev(type('val-a', '123456789'));
     t.check(`fits ${w}px`, await t.fitsWidth());
+    // Mobile emulation can widen innerWidth to the content, so fitsWidth()
+    // alone misses overflow: compare with the real width. Long content:
+    // the longest unit names and big negative numbers in every row.
+    await t.ev(`(() => { const a = ${$('unit-a')}; a.value = 'kcal'; a.dispatchEvent(new Event('change')); const b = ${$('unit-b')}; b.value = 'eV'; b.dispatchEvent(new Event('change')); })()`);
+    await t.ev(type('val-a', '-987654321.123456'));
+    const sw = await t.ev(`document.documentElement.scrollWidth`);
+    t.check(`no overflow at ${w}px with long numbers (scrollWidth ${sw})`, sw <= w);
   }
 }

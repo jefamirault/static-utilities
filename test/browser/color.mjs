@@ -107,6 +107,14 @@ export default async function (t) {
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     t.check(`fits ${w}px`, await t.fitsWidth());
-    t.check(`OKLCH text not clipped at ${w}px`, await t.ev(`${$('f-oklch')}.scrollWidth <= ${$('f-oklch')}.clientWidth`));
+    // Long OKLCH (three full numbers), and the long out-of-gamut status.
+    await t.ev(`(() => { const el = ${$('pick')}; el.value = '#1a7f3c'; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    t.check(`OKLCH text not clipped at ${w}px`, await t.ev(`${$('f-oklch')}.scrollWidth <= ${$('f-oklch')}.clientWidth`), await t.ev(val('f-oklch')));
+    await t.ev(type('f-oklch', 'oklch(70.123% 0.3999 359.99)'));
+    // Mobile emulation can widen innerWidth to the content, so fitsWidth()
+    // alone misses overflow: compare with the real width.
+    const sw = await t.ev(`document.documentElement.scrollWidth`);
+    t.check(`no overflow at ${w}px with long OKLCH and status (scrollWidth ${sw})`, sw <= w);
+    await t.ev(`${$('f-oklch')}.blur()`);
   }
 }
