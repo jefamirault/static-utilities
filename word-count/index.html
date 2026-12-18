@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word &amp; Character Counter</title>
+  <meta name="description" content="Count words, characters, sentences and paragraphs as you type, with reading time, a character limit and the most frequent words. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="word-count.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Word Counter</h1>
+  <p class="tool-lede">Paste or type text to count its words and characters as you go. It stays in this browser: nothing is sent anywhere.</p>
+
+  <div class="panel">
+    <label class="visually-hidden" for="wc-text">Text to count</label>
+    <textarea id="wc-text" rows="10" spellcheck="true" placeholder="Start typing, or paste your text here…"></textarea>
+
+    <div class="limit" id="wc-limit-box">
+      <div class="limit-head">
+        <span class="limit-label" id="wc-limit-label">Character limit</span>
+        <div class="limit-presets" role="group" aria-labelledby="wc-limit-label">
+          <button type="button" class="chip" data-limit="0" aria-pressed="true">Off</button>
+          <button type="button" class="chip" data-limit="160" aria-pressed="false">160</button>
+          <button type="button" class="chip" data-limit="280" aria-pressed="false">280</button>
+          <button type="button" class="chip" data-limit="500" aria-pressed="false">500</button>
+          <label class="limit-custom">
+            <span class="visually-hidden">Custom limit</span>
+            <input type="number" id="wc-limit" min="1" max="1000000" inputmode="numeric" placeholder="Custom">
+          </label>
+        </div>
+      </div>
+      <div class="limit-bar" id="wc-limit-bar" hidden><span></span></div>
+      <p class="limit-text" id="wc-limit-text" hidden></p>
+    </div>
+
+    <dl class="stats" id="wc-stats">
+      <div class="stat stat--big"><dt>Words</dt><dd id="st-words">0</dd></div>
+      <div class="stat stat--big"><dt>Characters</dt><dd id="st-chars">0</dd></div>
+      <div class="stat"><dt>Without spaces</dt><dd id="st-nospace">0</dd></div>
+      <div class="stat"><dt>Sentences</dt><dd id="st-sentences">0</dd></div>
+      <div class="stat"><dt>Paragraphs</dt><dd id="st-paragraphs">0</dd></div>
+      <div class="stat"><dt>Lines</dt><dd id="st-lines">0</dd></div>
+      <div class="stat stat--wide"><dt>Reading time</dt><dd id="st-read">0 sec</dd></div>
+      <div class="stat stat--wide"><dt>Speaking time</dt><dd id="st-speak">0 sec</dd></div>
+    </dl>
+    <p class="visually-hidden" id="wc-status" role="status" aria-live="polite"></p>
+
+    <section class="top" aria-labelledby="wc-top-title">
+      <div class="top-head">
+        <h2 id="wc-top-title">Most frequent words</h2>
+        <label class="toggle"><input type="checkbox" id="wc-stop"> Ignore common words</label>
+      </div>
+      <ol class="top-list" id="wc-top"></ol>
+      <p class="top-empty muted" id="wc-top-empty">No words yet.</p>
+    </section>
+
+    <div class="controls">
+      <button type="button" class="btn" id="wc-clear">Clear</button>
+    </div>
+  </div>
+
+  <p class="note">Reading time assumes 238 words a minute, speaking time 150. Characters are counted as you see them, so an emoji is one.</p>
+</div>
+
+<script src="site.js"></script>
+<script src="textstats.js"></script>
+<script src="word-count.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Formatter &amp; Validator</title>
+  <meta name="description" content="Format, minify, sort and validate JSON, with the exact line and column of any error. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="json.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">JSON Formatter</h1>
+  <p class="tool-lede">Paste JSON to check it and tidy it up. Numbers and strings stay exactly as you wrote them, and nothing is sent anywhere.</p>
+
+  <div class="panel">
+    <div class="input-head">
+      <label for="js-input" class="field-label">JSON</label>
+      <button type="button" class="chip" id="js-sample">Sample</button>
+    </div>
+    <textarea id="js-input" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"paste": "your JSON here"}'></textarea>
+
+    <div class="toolbar">
+      <div class="segmented" role="group" aria-label="Output style" id="js-indent">
+        <button type="button" data-indent="2" aria-pressed="true">2 spaces</button>
+        <button type="button" data-indent="4" aria-pressed="false">4 spaces</button>
+        <button type="button" data-indent="tab" aria-pressed="false">Tab</button>
+        <button type="button" data-indent="min" aria-pressed="false">Minify</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="js-sort"> Sort keys</label>
+    </div>
+
+    <div class="status-row">
+      <p class="js-status" id="js-status" role="status" aria-live="polite"></p>
+      <button type="button" class="chip" id="js-goto" hidden>Go to error</button>
+    </div>
+
+    <pre class="output js-output" id="js-output" tabindex="0" aria-label="Formatted JSON"></pre>
+    <p class="note-inline muted" id="js-truncated" hidden></p>
+
+    <div class="controls">
+      <button type="button" class="btn" id="js-download" disabled>Download</button>
+      <button type="button" class="btn btn--primary" id="js-copy" disabled>Copy</button>
+    </div>
+  </div>
+
+  <p class="keys"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> in the box: replace your text with the formatted JSON</p>
+</div>
+
+<script src="site.js"></script>
+<script src="jsontool.js"></script>
+<script src="json.js"></script>
+</body>
+</html>

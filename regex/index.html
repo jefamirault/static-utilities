@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regex Tester</title>
+  <meta name="description" content="Test JavaScript regular expressions live: highlighted matches, capture groups, named groups and a replace preview. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="regex.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Regex Tester</h1>
+  <p class="tool-lede">Try a JavaScript regular expression against some text and see every match as you type. Nothing is sent anywhere.</p>
+
+  <div class="panel">
+    <div class="rx-pattern-row">
+      <span class="rx-slash" aria-hidden="true">/</span>
+      <input type="text" id="rx-pattern" aria-label="Pattern" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="pattern">
+      <span class="rx-slash" aria-hidden="true">/</span>
+      <span class="rx-flags-text" id="rx-flags-text" aria-hidden="true">g</span>
+    </div>
+
+    <div class="rx-flags" role="group" aria-label="Flags">
+      <button type="button" class="chip" data-flag="g" aria-pressed="true" title="Find every match, not just the first">g <span>global</span></button>
+      <button type="button" class="chip" data-flag="i" aria-pressed="false" title="Ignore upper/lower case">i <span>ignore case</span></button>
+      <button type="button" class="chip" data-flag="m" aria-pressed="false" title="^ and $ match at every line">m <span>multiline</span></button>
+      <button type="button" class="chip" data-flag="s" aria-pressed="false" title=". also matches line breaks">s <span>dot all</span></button>
+      <button type="button" class="chip" data-flag="u" aria-pressed="false" title="Unicode: code points, \p{…} classes">u <span>unicode</span></button>
+      <button type="button" class="chip" data-flag="y" aria-pressed="false" title="Sticky: match only where the last match ended">y <span>sticky</span></button>
+      <button type="button" class="chip" data-flag="d" aria-pressed="false" title="Record where each group matched">d <span>indices</span></button>
+    </div>
+
+    <p class="rx-status" id="rx-status" role="status" aria-live="polite"></p>
+
+    <label class="rx-label" for="rx-text">Test text</label>
+    <textarea id="rx-text" rows="6" spellcheck="false"></textarea>
+
+    <div class="rx-label" id="rx-highlight-label">Matches</div>
+    <pre class="output rx-highlight" id="rx-highlight" aria-labelledby="rx-highlight-label" tabindex="0"></pre>
+
+    <div class="rx-table-wrap" id="rx-table-wrap" hidden>
+      <table class="rx-table">
+        <thead><tr><th scope="col">#</th><th scope="col">Index</th><th scope="col">Match</th><th scope="col">Groups</th></tr></thead>
+        <tbody id="rx-rows"></tbody>
+      </table>
+    </div>
+
+    <label class="rx-label" for="rx-replace">Replace with <span class="muted">($1, $&lt;name&gt;, $&amp;, $$)</span></label>
+    <input type="text" id="rx-replace" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="replacement">
+    <pre class="output rx-replaced" id="rx-replaced" aria-label="Replace preview" tabindex="0"></pre>
+  </div>
+
+  <p class="note">Patterns run in a background worker and are stopped after half a second, so a pattern that backtracks forever can&rsquo;t freeze the page.</p>
+</div>
+
+<script src="site.js"></script>
+<script src="regexlib.js"></script>
+<script src="regex.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "title": "Markdown Preview",
+  "description": "Write Markdown and watch it render side by side: headings, emphasis, lists with nesting, code blocks, quotes, tables, links and images. Copy the result as clean HTML or download the .md file. The parser is written from scratch and builds the page without ever parsing your text as HTML, so pasted scripts and javascript: links stay plain text.\n\nOne static page of plain HTML, CSS and JavaScript. Your text never leaves the browser.",
+  "screenshotAlt": "Markdown source on the left and its rendered preview on the right, with headings, a nested list, a code block and a table",
+  "accent": "markdown",
+  "category": "utility"
+}
