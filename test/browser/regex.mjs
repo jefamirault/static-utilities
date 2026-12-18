@@ -8,6 +8,17 @@ async function setField(t, id, value) {
   await t.sleep(250);
 }
 
+// dev/cdp.mjs fitsWidth() can't see overflow under mobile emulation (Chrome
+// widens innerWidth to fit the page), so measure against 320 directly.
+async function fits320(t, name, fill) {
+  await t.viewport(320, 800, { mobile: true });
+  await t.go(t.url());
+  await t.ev(fill);
+  await t.sleep(400);
+  const w = await t.ev('document.documentElement.scrollWidth');
+  t.check(`320px with long content: ${name}`, w <= 320, 'scrollWidth ' + w);
+}
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -73,4 +84,6 @@ export default async function (t) {
     await t.go(t.url());
     t.check(`fits ${w}px`, await t.fitsWidth());
   }
+  await fits320(t, 'long pattern, text, matches and groups', '(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event(\'input\')); }; setVal(document.getElementById(\'rx-pattern\'), \'(?<aVeryLongGroupNameIndeed>\' + \'x\'.repeat(150) + \')(y*)\'); setVal(document.getElementById(\'rx-text\'), \'x\'.repeat(150) + \'y\'.repeat(300) + \' \' + \'Pneumonoultramicroscopicsilicovolcanoconiosis\'.repeat(4)); setVal(document.getElementById(\'rx-replace\'), \'$<aVeryLongGroupNameIndeed>\'.repeat(10)); document.querySelector(\'[data-flag="d"]\').click(); })()');
+  await fits320(t, 'a long error', "(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }; setVal(document.getElementById('rx-pattern'), '(' + 'x'.repeat(300)); })()");
 }

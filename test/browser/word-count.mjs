@@ -2,6 +2,17 @@
 const $ = (id) => `document.getElementById('${id}')`;
 const val = (id) => `${$(id)}.textContent`;
 
+// dev/cdp.mjs fitsWidth() can't see overflow under mobile emulation (Chrome
+// widens innerWidth to fit the page), so measure against 320 directly.
+async function fits320(t, name, fill) {
+  await t.viewport(320, 800, { mobile: true });
+  await t.go(t.url());
+  await t.ev(fill);
+  await t.sleep(400);
+  const w = await t.ev('document.documentElement.scrollWidth');
+  t.check(`320px with long content: ${name}`, w <= 320, 'scrollWidth ' + w);
+}
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -61,4 +72,6 @@ export default async function (t) {
     await t.ev(`document.querySelector('.chip[data-limit="280"]').click()`);
     t.check(`fits ${w}px`, await t.fitsWidth());
   }
+  await fits320(t, 'long words and a URL, custom limit', "(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }; setVal(document.getElementById('wc-text'), 'Pneumonoultramicroscopicsilicovolcanoconiosis'.repeat(4) + ' ' + 'https://example.com/' + 'a-very-long-path-segment/'.repeat(8) + ' ' + 'Pneumonoultramicroscopicsilicovolcanoconiosis'.repeat(4)); const l = document.getElementById('wc-limit'); l.value = '1000000'; l.dispatchEvent(new Event('input')); })()");
+  await fits320(t, 'a 7-digit count over the limit', '(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event(\'input\')); }; setVal(document.getElementById(\'wc-text\'), \'word \'.repeat(250000)); document.querySelector(\'.chip[data-limit="160"]\').click(); })()');
 }

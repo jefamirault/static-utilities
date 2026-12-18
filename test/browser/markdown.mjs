@@ -2,6 +2,17 @@
 const $ = (id) => `document.getElementById('${id}')`;
 const q = (sel) => `document.querySelector('#md-preview ${sel}')`;
 
+// dev/cdp.mjs fitsWidth() can't see overflow under mobile emulation (Chrome
+// widens innerWidth to fit the page), so measure against 320 directly.
+async function fits320(t, name, fill) {
+  await t.viewport(320, 800, { mobile: true });
+  await t.go(t.url());
+  await t.ev(fill);
+  await t.sleep(400);
+  const w = await t.ev('document.documentElement.scrollWidth');
+  t.check(`320px with long content: ${name}`, w <= 320, 'scrollWidth ' + w);
+}
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -61,4 +72,5 @@ export default async function (t) {
     t.check(`fits ${w}px`, await t.fitsWidth());
     t.check(`stacked at ${w}px`, await t.ev(`(() => { const [a, b] = document.querySelectorAll('.md-pane'); return b.getBoundingClientRect().top >= a.getBoundingClientRect().bottom; })()`));
   }
+  await fits320(t, 'long words, URLs, code, a wide table, an image', "(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }; setVal(document.getElementById('md-input'), '# ' + 'Pneumonoultramicroscopicsilicovolcanoconiosis'.repeat(4) + '\\n\\n' + 'https://example.com/' + 'a-very-long-path-segment/'.repeat(8) + ' [link](' + 'https://example.com/' + 'a-very-long-path-segment/'.repeat(8) + ')\\n\\n```\\n' + 'x'.repeat(400) + '\\n```\\n\\n' + '| ' + Array.from({ length: 12 }, (_, i) => 'column' + i).join(' | ') + ' |\\n|' + '---|'.repeat(12) + '\\n| ' + Array.from({ length: 12 }, () => 'cellvalue').join(' | ') + ' |\\n\\n> ' + 'Pneumonoultramicroscopicsilicovolcanoconiosis'.repeat(4) + '\\n\\n- `' + 'y'.repeat(200) + '`\\n\\n![a](https://example.com/x.png)'); })()");
 }

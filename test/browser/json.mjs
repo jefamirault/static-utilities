@@ -2,6 +2,17 @@
 const $ = (id) => `document.getElementById('${id}')`;
 const txt = (id) => `${$(id)}.textContent`;
 
+// dev/cdp.mjs fitsWidth() can't see overflow under mobile emulation (Chrome
+// widens innerWidth to fit the page), so measure against 320 directly.
+async function fits320(t, name, fill) {
+  await t.viewport(320, 800, { mobile: true });
+  await t.go(t.url());
+  await t.ev(fill);
+  await t.sleep(400);
+  const w = await t.ev('document.documentElement.scrollWidth');
+  t.check(`320px with long content: ${name}`, w <= 320, 'scrollWidth ' + w);
+}
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -91,4 +102,6 @@ export default async function (t) {
     await t.go(t.url());
     t.check(`fits ${w}px`, await t.fitsWidth());
   }
+  await fits320(t, 'long keys, strings and numbers', "(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }; setVal(document.getElementById('js-input'), JSON.stringify({ ['k'.repeat(200)]: 'v'.repeat(500), n: 1e300, nested: { list: Array.from({ length: 50 }, (_, i) => i) } })); })()");
+  await fits320(t, 'a long error message', '(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event(\'input\')); }; setVal(document.getElementById(\'js-input\'), \'{"\' + \'x\'.repeat(300) + \'": tru\' + \'e\'.repeat(300) + \'}\'); })()');
 }
