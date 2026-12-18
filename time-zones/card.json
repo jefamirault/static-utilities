@@ -1,0 +1,7 @@
+{
+  "title": "Time Zones",
+  "description": "One moment shown in every time zone you add: change the time in any row, scrub ±12 hours, or jump back to now, with daylight saving handled by the browser's own zone data. Plus a Unix timestamp converter that tells seconds from milliseconds and reads ISO 8601.\n\nOne static page of plain HTML, CSS and JavaScript.",
+  "screenshotAlt": "Five time zones showing the same moment, from New York to Kolkata and Tokyo",
+  "accent": "time-zones",
+  "category": "utility"
+}
