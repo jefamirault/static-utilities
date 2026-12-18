@@ -76,8 +76,11 @@
 
   const palette = $('palette');
   function drawPalette() {
+    // Rebuilding drops keyboard focus to <body>: put it back on the swatch in
+    // the same position.
+    const focused = Array.prototype.indexOf.call(palette.children, document.activeElement);
     palette.textContent = '';
-    C.palette(state.pick).forEach(function (sw) {
+    C.palette(state.pick).forEach(function (sw, i) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'swatch' + (sw.kind === 'base' ? ' is-base' : '');
@@ -93,6 +96,7 @@
         say('Picked ' + hex);
       });
       palette.appendChild(b);
+      if (i === focused) b.focus();
     });
   }
 
@@ -128,8 +132,10 @@
     f.el.addEventListener('input', function () {
       const r = C.parseAny(f.el.value, f.el.dataset.format);
       if (!r) {
-        invalid(f.el, f.el.value.trim() !== '');
-        if (f.el.value.trim()) say('Not a color yet: try ' + canonical(f), true);
+        const typed = f.el.value.trim() !== '';
+        invalid(f.el, typed);
+        if (typed) say('Not a color yet: try ' + canonical(f), true);
+        else clearError();
         return;
       }
       invalid(f.el, false);
@@ -145,6 +151,7 @@
       if (e.key === 'Enter') {
         e.preventDefault();
         tidy(f);
+        before = state[f.key]; // Enter commits: Escape now goes back to here
         f.el.select();
       } else if (e.key === 'Escape') {
         if (before) state[f.key] = before;
@@ -154,10 +161,14 @@
     });
   });
 
+  function clearError() {
+    if (status.classList.contains('is-error')) say('');
+  }
+
   function tidy(f) {
     f.el.value = canonical(f);
     invalid(f.el, false);
-    if (status.classList.contains('is-error')) say('');
+    clearError();
   }
 
   SWATCHES.forEach(function (s) {
@@ -165,6 +176,7 @@
       const c = C.parseHex(s.el.value);
       if (!c) return;
       state[s.key] = c;
+      clearError();
       changed(s.el);
     });
   });
@@ -193,8 +205,7 @@
   // Copy: the Clipboard API where allowed; otherwise select the text so
   // Ctrl+C / Cmd+C does it.
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      e.preventDefault(); // the button sits in a <label>: don't refocus the field
+    btn.addEventListener('click', function () {
       const field = FIELDS.find(function (f) { return f.el.id === btn.dataset.copy; });
       const text = canonical(field);
       field.el.value = text;

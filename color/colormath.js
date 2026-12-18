@@ -284,7 +284,7 @@
   }
 
   // Any notation in any field: the field's own format first (so "10 20 30"
-  // in the HSL field is HSL), then anything unambiguous: hex, or a
+  // in the HSL field is HSL), then anything unambiguous: "#hex", or a
   // function form like "rgb(…)", "hsl(…)", "oklch(…)". Returns
   // { color, adjusted } or null.
   function parseAny(text, prefer) {
@@ -296,7 +296,9 @@
     }
     const own = prefer && parsers[prefer] ? wrap(prefer, text) : null;
     if (own) return own;
-    const hex = parseHex(text);
+    // Bare hex only counts in a hex field: "255" typed into RGB is the start
+    // of "255 0 0", not #225555. Elsewhere hex needs its "#".
+    const hex = /^\s*#/.test(String(text || '')) ? parseHex(text) : null;
     if (hex) return { color: hex, adjusted: false };
     const fn = /^\s*([a-z]+)a?\(/i.exec(String(text || ''));
     const name = fn && fn[1].toLowerCase().replace(/a$/, '');

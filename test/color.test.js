@@ -156,6 +156,14 @@ test('parseAny: the field\'s own format first, then anything unambiguous', () =>
   assert.deepEqual(C.parseAny('HSLA(0, 0%, 0%)', 'hex'), { color: c(0, 0, 0), adjusted: false });
   assert.equal(C.parseAny('oklch(70% 0.4 150)', 'hex').adjusted, true);
   assert.equal(C.parseAny('10 20 30', 'hex'), null);
+  // Bare hex only in the hex field: "255" typed into RGB is the start of
+  // "255 0 0", not #225555.
+  assert.equal(C.parseAny('255', 'rgb'), null);
+  assert.equal(C.parseAny('100', 'hsl'), null);
+  assert.equal(C.parseAny('120', 'oklch'), null);
+  assert.equal(C.parseAny('abc', 'rgb'), null);
+  assert.deepEqual(C.parseAny('#255', 'rgb'), { color: c(34, 85, 85), adjusted: false });
+  assert.deepEqual(C.parseAny('abc', 'hex'), { color: c(170, 187, 204), adjusted: false });
   assert.equal(C.parseAny('lab(50 20 30)', 'hex'), null);
   assert.equal(C.parseAny('', 'hex'), null);
 });

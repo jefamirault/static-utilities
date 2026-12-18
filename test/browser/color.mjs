@@ -41,6 +41,22 @@ export default async function (t) {
   await t.ev(type('f-hex', '#abcdef'));
   await t.key('Escape');
   t.check('Escape undoes a valid edit too', await t.ev(`${val('f-hex')} + ' | ' + ${val('pick')}`) === '#0000ff | #0000ff');
+  // Enter commits: a later Escape goes back to the committed color.
+  await t.ev(type('f-hex', '#ff0000'));
+  await t.key('Enter');
+  await t.ev(`(() => { const el = ${$('f-hex')}; el.value = '#12'; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await t.key('Escape');
+  t.check('Escape after Enter returns to the committed color', await t.ev(`${val('f-hex')} + ' | ' + ${val('pick')}`) === '#ff0000 | #ff0000');
+  // Bare digits in RGB are not hex.
+  await t.ev(type('f-rgb', '255'));
+  t.check('"255" in RGB is incomplete, not #225555', await t.ev(`${$('f-rgb')}.getAttribute('aria-invalid') + ' | ' + ${val('pick')}`) === 'true | #ff0000');
+  // Clearing the field clears the error message.
+  await t.ev(type('f-rgb', ''));
+  t.check('clearing a field clears the error', await t.ev(`${$('status')}.textContent`) === '');
+  await t.ev(type('f-rgb', '25'));
+  await t.ev(`(() => { const el = ${$('pick')}; el.value = '#0000ff'; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  t.check('the native picker clears the error', await t.ev(`${$('status')}.textContent + '|' + ${val('f-rgb')}`) === '|rgb(0, 0, 255)');
+  t.check('format labels are real <label for>', await t.ev(`['hex', 'rgb', 'hsl', 'oklch'].every((f) => document.querySelector('label[for="f-' + f + '"]') && !document.querySelector('label button'))`));
 
   // Out-of-gamut OKLCH is mapped and said so.
   await t.ev(type('f-oklch', 'oklch(70% 0.4 150)'));
@@ -54,6 +70,9 @@ export default async function (t) {
   // Palette and Use as… buttons, by click.
   await t.click('#palette .swatch:nth-child(9)');
   t.check('swatch click picks the shade', await t.ev(val('f-hex')) === '#0a141f', await t.ev(val('f-hex')));
+  await t.ev(`document.querySelector('#palette .swatch:nth-child(5)').focus()`);
+  await t.key('Enter');
+  t.check('Enter on a swatch keeps focus in the palette', await t.ev(`document.activeElement === document.querySelector('#palette .swatch:nth-child(5)')`));
   await t.click('#use-fg');
   await t.click('#palette .swatch:nth-child(1)');
   await t.click('#use-bg');
