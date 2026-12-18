@@ -136,3 +136,18 @@
 .check input { width: 1.1em; height: 1.1em; }
 
 .settings-actions { margin-top: 1em; }
+
+/* Phones: "Short" / "Long" (the word "break" stays for screen readers), and
+   Start/Pause on its own row above Reset and Skip. */
+@media (max-width: 420px) {
+    .phase-extra {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .controls .btn { min-width: 0; flex: 1 1 0; padding-inline: 0.5em; white-space: nowrap; }
+    .controls #primary { order: -1; flex-basis: 100%; }
+}

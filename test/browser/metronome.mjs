@@ -5,6 +5,14 @@ const countClicks = `(() => { window.__osc = 0; const start = OscillatorNode.pro
   OscillatorNode.prototype.start = function () { window.__osc++; return start.apply(this, arguments); }; })()`;
 const lit = `[...document.querySelectorAll('#beats li')].findIndex((li) => li.classList.contains('is-on'))`;
 
+// True when every element inside the panel stays within its edges (a
+// clipped pill or a wide input doesn't always widen the page itself).
+const insidePanel = `[...document.querySelectorAll('.panel *')].every((e) => {
+  const p = e.closest('.panel').getBoundingClientRect();
+  const r = e.getBoundingClientRect();
+  return r.width === 0 || getComputedStyle(e).position === 'absolute' || (r.left >= p.left - 0.5 && r.right <= p.right + 0.5);
+})`;
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -82,5 +90,6 @@ export default async function (t) {
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     t.check(`fits ${w}px`, await t.fitsWidth());
+    t.check(`nothing spills out of the panel at ${w}px`, await t.ev(insidePanel));
   }
 }

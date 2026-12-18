@@ -8,6 +8,14 @@ const text = (id) => `${$(id)}.textContent`;
 const phase = `${$('panel')}.dataset.phase`;
 const filled = `document.querySelectorAll('#dots .is-done').length`;
 
+// True when every element inside the panel stays within its edges (a
+// clipped pill or a wide input doesn't always widen the page itself).
+const insidePanel = `[...document.querySelectorAll('.panel *')].every((e) => {
+  const p = e.closest('.panel').getBoundingClientRect();
+  const r = e.getBoundingClientRect();
+  return r.width === 0 || getComputedStyle(e).position === 'absolute' || (r.left >= p.left - 0.5 && r.right <= p.right + 0.5);
+})`;
+
 export default async function (t) {
   await t.go(t.url());
   await t.ev('localStorage.clear()');
@@ -81,5 +89,6 @@ export default async function (t) {
     await t.go(t.url());
     await t.ev(`${$('settings')}.open = true`);
     t.check(`fits ${w}px`, await t.fitsWidth());
+    t.check(`nothing spills out of the panel at ${w}px`, await t.ev(insidePanel));
   }
 }
