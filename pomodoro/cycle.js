@@ -54,8 +54,21 @@
     return out;
   }
 
+  // The line under the dots. During a break it names the focus session that
+  // comes next; a long break that ends a set says so.
+  function progressText(phase, done, every) {
+    const suffix = done ? ' · ' + done + ' done' : '';
+    const next = (done % every) + 1;
+    if (phase === 'work') return 'Session ' + next + ' of ' + every + suffix;
+    if (phase === 'long' && done > 0 && done % every === 0) {
+      return 'Set complete · ' + done + ' focus session' + (done === 1 ? '' : 's') + ' done';
+    }
+    return 'Break · session ' + next + ' of ' + every + ' next' + suffix;
+  }
+
   const api = { PHASES: PHASES, LABELS: LABELS, DEFAULTS: DEFAULTS, LIMITS: LIMITS,
-                sanitize: sanitize, durationMs: durationMs, next: next, dots: dots };
+                sanitize: sanitize, durationMs: durationMs, next: next, dots: dots,
+                progressText: progressText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PomodoroCycle = api;
 })(this);

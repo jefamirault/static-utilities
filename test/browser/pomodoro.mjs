@@ -45,6 +45,7 @@ export default async function (t) {
 
   // Skip by key and by click, through to the long break.
   await t.key('s');
+  t.check('skip while running announces itself (review #5)', await t.ev(text('status')) === 'Skipped to focus.', await t.ev(text('status')));
   t.check('S skips to focus, session 2', await t.ev(`${phase} + ' ' + ${text('cycle-text')}`) === 'work Session 2 of 4 · 1 done', await t.ev(text('cycle-text')));
   for (let i = 0; i < 4; i++) await t.ev(`${$('skip')}.click()`); // short, work, short, work
   await t.key('s');
@@ -60,6 +61,19 @@ export default async function (t) {
   t.check('R puts the phase back to full time', await t.ev(`${phase} + ${text('readout')} + ${text('primary')} + ${text('reset')}`) === 'short05:00StartNew cycle');
   await t.key('r');
   t.check('R again starts a new cycle', await t.ev(`${phase} + ${filled} + ${text('readout')}`) === 'work025:00');
+
+  // A break picked by hand before any focus session (review #7).
+  await t.ev(`document.querySelector('.phases [data-phase="short"]').click()`);
+  t.check('a break before session 1 says what comes next', await t.ev(text('cycle-text')) === 'Break · session 1 of 4 next', await t.ev(text('cycle-text')));
+  await t.ev(`document.querySelector('.phases [data-phase="work"]').click()`);
+
+  // Restore defaults on an untouched, shortened phase (review #1).
+  await t.ev(`${$('settings')}.open = true`);
+  await t.ev(`(() => { const f = ${$('settings-form')}; f.elements.work.value = '10'; f.elements.work.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  t.check('shortened untouched phase shows 10:00', await t.ev(text('readout')) === '10:00');
+  await t.ev(`${$('defaults')}.click()`);
+  t.check('Restore defaults puts the untouched phase back to 25:00', await t.ev(`${text('readout')} + ' ' + ${text('reset')} + ' ' + ${$('reset')}.disabled`) === '25:00 New cycle true', await t.ev(`${text('readout')} + ' ' + ${text('reset')}`));
+  t.check('…with a full progress bar', await t.ev(`document.querySelector('#progress span').style.transform`) === 'scaleX(1)');
 
   // Settings: shorter focus, no auto-advance, kept across a reload.
   await t.ev(`${$('settings')}.open = true`);

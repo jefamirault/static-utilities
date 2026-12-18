@@ -48,3 +48,15 @@ test('dots fill with finished focus phases and stay full through the long break'
   assert.deepEqual(C.dots('work', 4, 4), [false, false, false, false]);
   assert.deepEqual(C.dots('long', 0, 4), [false, false, false, false]);
 });
+
+test('progress text names the next session during a break, never "4 of 4" at the start', () => {
+  assert.equal(C.progressText('work', 0, 4), 'Session 1 of 4');
+  assert.equal(C.progressText('work', 5, 4), 'Session 2 of 4 · 5 done');
+  assert.equal(C.progressText('short', 1, 4), 'Break · session 2 of 4 next · 1 done');
+  // A break picked by hand before any focus session (review item 7).
+  assert.equal(C.progressText('short', 0, 4), 'Break · session 1 of 4 next');
+  assert.equal(C.progressText('long', 0, 4), 'Break · session 1 of 4 next');
+  assert.equal(C.progressText('long', 4, 4), 'Set complete · 4 focus sessions done');
+  assert.equal(C.progressText('long', 1, 1), 'Set complete · 1 focus session done');
+  assert.equal(C.progressText('long', 2, 4), 'Break · session 3 of 4 next · 2 done');
+});

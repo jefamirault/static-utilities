@@ -66,11 +66,7 @@
       if (on) li.className = 'is-done';
       dotsEl.appendChild(li);
     });
-    const inSet = st.done % settings.every;
-    cycleText.textContent = st.phase === 'long'
-      ? 'Set complete: ' + st.done + ' focus session' + (st.done === 1 ? '' : 's') + ' so far'
-      : 'Session ' + (inSet + (st.phase === 'work' ? 1 : 0) || settings.every) + ' of ' + settings.every
-        + (st.done ? ' · ' + st.done + ' done' : '');
+    cycleText.textContent = Cycle.progressText(st.phase, st.done, settings.every);
 
     primary.textContent = { ready: 'Start', running: 'Pause', paused: 'Resume' }[st.state];
     primary.classList.toggle('btn--primary', st.state !== 'running');
@@ -157,10 +153,10 @@
     const wasRunning = st.state === 'running';
     const n = Cycle.next(st.phase, st.done, settings);
     setPhase(n.phase, n.done);
-    status.textContent = 'Skipped to ' + Cycle.LABELS[n.phase].toLowerCase() + '.';
     if (wasRunning && settings.auto) start();
-    schedule();
-    render();
+    else { schedule(); render(); }
+    // After start(), which clears the status, so the announcement is heard.
+    status.textContent = 'Skipped to ' + Cycle.LABELS[n.phase].toLowerCase() + '.';
   }
 
   function reset() {
@@ -187,9 +183,10 @@
   // ── Settings ────────────────────────────────────────────────────────────
   // Saved on every change. A new length applies at once to a phase that
   // hasn't started, and from the next time otherwise.
-  function fillForm() {
-    ['work', 'short', 'long', 'every'].forEach(function (k) { form.elements[k].value = settings[k]; });
-    form.elements.auto.checked = settings.auto;
+  function fillForm(from) {
+    const src = from || settings;
+    ['work', 'short', 'long', 'every'].forEach(function (k) { form.elements[k].value = src[k]; });
+    form.elements.auto.checked = src.auto;
   }
 
   function readForm() {
@@ -207,8 +204,9 @@
   form.addEventListener('change', function () { readForm(); fillForm(); }); // show the clamped values
   form.addEventListener('submit', function (e) { e.preventDefault(); readForm(); fillForm(); });
   $('defaults').addEventListener('click', function () {
-    settings = Cycle.sanitize(Cycle.DEFAULTS);
-    fillForm();
+    // Through the form, like any edit: readForm() compares the phase with the
+    // settings it had before, so an untouched phase takes the default length.
+    fillForm(Cycle.DEFAULTS);
     readForm();
   });
   fillForm();
