@@ -1,0 +1,7 @@
+{
+  "title": "Color Picker & Contrast",
+  "description": "Pick a color and get it in HEX, RGB, HSL and OKLCH, with tints and shades to click through. Then check a text and background pair: the WCAG contrast ratio, pass or fail for AA and AAA at normal and large sizes, and a live sample.\n\nOne static page of plain HTML, CSS and JavaScript.",
+  "screenshotAlt": "A teal in four notations with nine tints and shades, next to its darkest shade on its lightest tint at a contrast of 11.51 to 1, passing every WCAG level",
+  "accent": "color",
+  "category": "utility"
+}
