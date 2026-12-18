@@ -50,8 +50,12 @@
       // grouping, unless the currency has three decimals… which only a few
       // do, and they're never typed with grouping. A single mark followed by
       // anything else ("12.5", "12,50", "0.125") is the decimal mark.
+      // Grouping also needs a first group of 1–3 digits not starting with 0:
+      // "1234.567", "00.123" and ".123" are decimals.
+      const firstOk = /^[1-9]\d{0,2}$/.test(groups[0]);
+      if (groups.length > 2 && !firstOk) return null;
       const grouped = groups.length > 2 ||
-        (groups.length === 2 && groups[1].length === 3 && digits !== 3 && groups[0] !== '0' && groups[0] !== '');
+        (groups.length === 2 && groups[1].length === 3 && digits !== 3 && firstOk);
       if (grouped) {
         if (!groups.slice(1).every(function (g) { return /^\d{3}$/.test(g); })) return null;
         intPart = groups.join('');

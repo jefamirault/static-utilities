@@ -44,6 +44,10 @@ export default async function (t) {
   t.check('custom 17.5% unpresses the presets', await t.ev(`!document.querySelector('#presets [aria-pressed="true"]') && ${text('r-tip')}`) === '$14.76');
   await t.ev(type('custom', 'abc'));
   t.check('bad custom % is flagged and ignored', await t.ev(`${$('custom')}.getAttribute('aria-invalid') + '|' + ${text('r-tip')}`) === 'true|$14.76');
+  await t.click('#presets [data-pct="25"]');
+  t.check('a preset clears the error mark on Custom', await t.ev(`${$('custom')}.hasAttribute('aria-invalid') + '|' + ${$('custom')}.value`) === 'false|');
+  await t.ev(`${$('custom')}.focus(); ${type('custom', 'abc')}; ${$('custom')}.blur()`);
+  t.check('leaving Custom clears its error mark too', await t.ev(`${$('custom')}.hasAttribute('aria-invalid')`) === false);
   await t.ev(type('custom', '20'));
 
   // Tax and before/after.

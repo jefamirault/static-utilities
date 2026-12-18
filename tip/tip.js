@@ -72,8 +72,12 @@
   function showTipChoice() {
     const preset = PRESETS.indexOf(state.bp);
     chips.forEach(function (c, i) { c.setAttribute('aria-pressed', String(i === preset)); });
-    if (preset >= 0 && document.activeElement !== custom) custom.value = '';
-    if (preset < 0 && document.activeElement !== custom) custom.value = M.percentText(state.bp);
+    // Away from the field, it shows the % in use (blank for a preset), which
+    // is always valid: drop any error mark left from typing.
+    if (document.activeElement !== custom) {
+      custom.value = preset >= 0 ? '' : M.percentText(state.bp);
+      invalid(custom, false);
+    }
     custom.classList.toggle('is-set', preset < 0);
     pressed($('base'), 'data-base', state.preTax ? 'pre' : 'post');
     pressed($('round'), 'data-round', state.round);
@@ -127,7 +131,6 @@
     setText('r-total', money(r.total));
     setText('r-total-note', r.roundedBy > 0 ? 'rounded up by ' + money(r.roundedBy) : '');
     setText('r-each', money(r.shares[0]));
-    $('results').classList.toggle('is-solo', n === 1);
     setText('r-each-note', n === 1 ? 'just you' : 'split ' + n + ' ways');
 
     // Uneven split: say exactly who pays the extra minor unit.

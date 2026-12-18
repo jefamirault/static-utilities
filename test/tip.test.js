@@ -7,10 +7,10 @@ test('parseAmount reads what people type, in minor units', () => {
   const cases = {
     '12': 1200, '12.5': 1250, '12.50': 1250, '$12.34': 1234, '12,34 \u20ac': 1234, 'USD 7': 700,
     '1,234.56': 123456, '1.234,56': 123456, '1 234,56': 123456, '12,345': 1234500,
-    '1,234,567': 123456700, '.5': 50, '0.125': 13, '0.124': 12, '10.0051': 1001, '10.005': 1000500 /* a lone mark before three digits groups */, '5.': 500, '0': 0
+    '1,234,567': 123456700, '1234.567': 123457, '00.123': 12, '.125': 13, '.5': 50, '0.125': 13, '0.124': 12, '10.0051': 1001, '10.005': 1000500 /* a lone mark before three digits groups */, '5.': 500, '0': 0
   };
   for (const [text, minor] of Object.entries(cases)) assert.equal(M.parseAmount(text), minor, JSON.stringify(text));
-  for (const bad of ['', 'abc', '$', '-5', '\u22125', '1,23,4', '1.2.3,4.5', '99999999999', null]) {
+  for (const bad of ['', 'abc', '$', '-5', '\u22125', '1,23,4', '1.2.3,4.5', ',123,456', '.123.456', '0,123,456', '99999999999', null]) {
     assert.equal(M.parseAmount(bad), null, JSON.stringify(bad));
   }
 });
