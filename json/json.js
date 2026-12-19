@@ -53,6 +53,8 @@
     const parsed = J.parse(text);
     error = null;
     result = '';
+    clearTimeout(flashTimer);
+    flashBase = null;
     status.className = 'js-status';
     if (parsed.empty) {
       status.textContent = 'Paste or type some JSON.';
@@ -151,12 +153,18 @@
       '"ratio":1.50,"spouse":null}');
   });
 
+  // A short message in the status line, then back to what it said. A second
+  // flash restarts the clock and still goes back to the real status, not to
+  // the first flash.
+  let flashTimer = 0;
+  let flashBase = null;
   function flash(text) {
-    const before = status.textContent;
-    const cls = status.className;
+    if (flashBase === null) flashBase = { text: status.textContent, cls: status.className };
+    clearTimeout(flashTimer);
     status.textContent = text;
-    setTimeout(function () {
-      if (status.textContent === text) { status.textContent = before; status.className = cls; }
+    flashTimer = setTimeout(function () {
+      if (status.textContent === text) { status.textContent = flashBase.text; status.className = flashBase.cls; }
+      flashBase = null;
     }, 1500);
   }
 

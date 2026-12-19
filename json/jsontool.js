@@ -283,14 +283,15 @@
     return { keys: keys, values: values, depth: depth };
   }
 
-  // "512 B", "12.3 KB", "1.04 MB" (UTF-8 bytes).
+  // "512 B", "12.3 KB", "1.04 MB" (UTF-8 bytes). A lone surrogate counts as
+  // the 3 bytes of the U+FFFD it becomes when encoded, as TextEncoder does.
   function byteSize(text) {
     let bytes = 0;
     for (let j = 0; j < text.length; j++) {
       const c = text.charCodeAt(j);
       if (c < 0x80) bytes += 1;
       else if (c < 0x800) bytes += 2;
-      else if (c >= 0xd800 && c <= 0xdbff) { bytes += 4; j++; }
+      else if (c >= 0xd800 && c <= 0xdbff && (text.charCodeAt(j + 1) & 0xfc00) === 0xdc00) { bytes += 4; j++; }
       else bytes += 3;
     }
     return bytes;

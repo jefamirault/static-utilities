@@ -41,6 +41,14 @@ export default async function (t) {
   await t.ev(`${$('js-copy')}.click()`);
   await t.sleep(200);
   t.check('Copy says copied', await t.ev(txt('js-status')) === 'Copied.', await t.ev(txt('js-status')));
+  // Review #5: a second Copy just before the first flash ends restarts it,
+  // and the status still goes back to the real one afterwards.
+  await t.sleep(900); // ~1.1 s after the first click
+  await t.ev(`${$('js-copy')}.click()`);
+  await t.sleep(500); // past the first flash's 1.5 s
+  t.check('second Copy keeps "Copied." for its own 1.5 s', await t.ev(txt('js-status')) === 'Copied.', await t.ev(txt('js-status')));
+  await t.sleep(1300);
+  t.check('then back to the valid-JSON status', (await t.ev(txt('js-status'))).startsWith('Valid JSON'), await t.ev(txt('js-status')));
   const dl = await t.ev(`new Promise((resolve) => {
     const orig = HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click = function () {

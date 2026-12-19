@@ -130,3 +130,9 @@ test('summary, byte sizes', () => {
   assert.equal(J.formatBytes(123456), '123.5 KB');
   assert.equal(J.formatBytes(1048576), '1.05 MB');
 });
+
+test('review #9: byteSize matches TextEncoder, lone surrogates included', () => {
+  for (const s of ['abc', 'é', '😀', '\ud800', '\udc00', '\ud800x', 'x\ud83d', '\ud83d\ud83d\ude00', 'a😀\udc00é']) {
+    assert.equal(J.byteSize(s), new TextEncoder().encode(s).length, JSON.stringify(s));
+  }
+});

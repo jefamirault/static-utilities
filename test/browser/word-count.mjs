@@ -63,6 +63,14 @@ export default async function (t) {
   await t.ev(`${$('wc-clear')}.click()`);
   t.check('Undo clear brings the text back', await t.ev(`${val('st-words')} === '12' && ${val('wc-clear')} === 'Clear'`));
   await t.ev(`document.querySelector('.chip[data-limit="0"]').click()`);
+  // Review #8: numbers only, with the filter on, is "No words yet".
+  await t.ev(`(() => { const el = ${$('wc-text')}; el.value = '123 456'; el.dispatchEvent(new Event('input')); })()`);
+  await t.sleep(100);
+  t.check('numbers only: "No words yet." even with the filter on', await t.ev(`${$('wc-stop')}.checked && ${val('wc-top-empty')}`) === 'No words yet.', await t.ev(val('wc-top-empty')));
+  await t.ev(`(() => { const el = ${$('wc-text')}; el.value = 'the and of'; el.dispatchEvent(new Event('input')); })()`);
+  await t.sleep(100);
+  t.check('stop words only: "Only common words so far."', await t.ev(val('wc-top-empty')) === 'Only common words so far.');
+  await t.ev(`${$('wc-clear')}.click(); ${$('wc-clear')}.click()`);
   t.check('Off hides the limit', await t.ev(`${$('wc-limit-bar')}.hidden && ${$('wc-limit')}.value === ''`));
 
   t.check('home link set from site.js', await t.ev(`document.querySelector('a[data-home]').getAttribute('href')`) !== '/');

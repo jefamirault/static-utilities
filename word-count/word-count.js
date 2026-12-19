@@ -92,7 +92,10 @@
       topList.appendChild(li);
     });
     topEmpty.hidden = top.length > 0;
-    topEmpty.textContent = last.words && stopToggle.checked ? 'Only common words so far.' : 'No words yet.';
+    // "Only common words" only when the filter hid real words, not when the
+    // text is all numbers (which never make the list).
+    const anyWords = S.topWords(last.wordList, { limit: 1 }).length > 0;
+    topEmpty.textContent = anyWords && stopToggle.checked ? 'Only common words so far.' : 'No words yet.';
   }
 
   let frame = 0;
