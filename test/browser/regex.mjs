@@ -64,6 +64,22 @@ export default async function (t) {
   await setField(t, 'rx-pattern', 'a+!');
   t.check('a fresh worker takes the next pattern', await t.ev(txt('rx-status')) === '1 match', await t.ev(txt('rx-status')));
 
+  // Review #4: clearing the pattern while a slow job runs sends nothing
+  // empty to the worker; the page just asks for a pattern.
+  await t.ev(`(() => {
+    window.posted = [];
+    const orig = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (job) { window.posted.push(job.pattern); return orig.call(this, job); };
+    const p = ${$('rx-pattern')};
+    p.value = '(a+)+$'; p.dispatchEvent(new Event('input'));
+  })()`);
+  await t.sleep(200);
+  await t.ev(`(() => { const p = ${$('rx-pattern')}; p.value = ''; p.dispatchEvent(new Event('input')); })()`);
+  await t.sleep(900);
+  t.check('cleared during a slow job: no empty job posted', await t.ev(`JSON.stringify(window.posted)`) === '["(a+)+$"]', await t.ev(`JSON.stringify(window.posted)`));
+  t.check('cleared during a slow job: asks for a pattern', await t.ev(txt('rx-status')) === 'Type a pattern to see its matches.', await t.ev(txt('rx-status')));
+  await setField(t, 'rx-pattern', 'a+!');
+
   // Persistence across a reload.
   await setField(t, 'rx-replace', '[$&]');
   await t.go(t.url());
@@ -83,6 +99,11 @@ export default async function (t) {
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     t.check(`fits ${w}px`, await t.fitsWidth());
+    // Review #6: flag names are clipped, not removed, on narrow screens.
+    t.check(`${w}px: flag names stay in the accessibility tree`, await t.ev(`(() => {
+      const span = document.querySelector('[data-flag="i"] span');
+      return getComputedStyle(span).display !== 'none' && span.getBoundingClientRect().width <= 1;
+    })()`));
   }
   await fits320(t, 'long pattern, text, matches and groups', '(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event(\'input\')); }; setVal(document.getElementById(\'rx-pattern\'), \'(?<aVeryLongGroupNameIndeed>\' + \'x\'.repeat(150) + \')(y*)\'); setVal(document.getElementById(\'rx-text\'), \'x\'.repeat(150) + \'y\'.repeat(300) + \' \' + \'Pneumonoultramicroscopicsilicovolcanoconiosis\'.repeat(4)); setVal(document.getElementById(\'rx-replace\'), \'$<aVeryLongGroupNameIndeed>\'.repeat(10)); document.querySelector(\'[data-flag="d"]\').click(); })()');
   await fits320(t, 'a long error', "(() => { const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }; setVal(document.getElementById('rx-pattern'), '(' + 'x'.repeat(300)); })()");

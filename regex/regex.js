@@ -78,7 +78,8 @@
       worker.terminate();
       inflight = null;
       spawn();
-      showProblem('The regex worker failed: ' + (e.message || 'unknown error'));
+      // An edit made meanwhile still runs; otherwise say what happened.
+      if (!next()) showProblem('The regex worker failed: ' + (e.message || 'unknown error'));
     };
   }
 
@@ -88,14 +89,15 @@
     timer = setTimeout(onTimeout, TIMEOUT);
   }
 
+  // Send the waiting job, if any. An empty pattern isn't worth a trip to
+  // the worker: it just clears the results.
   function next() {
-    if (pending) {
-      const job = pending;
-      pending = null;
-      send(job);
-      return true;
-    }
-    return false;
+    if (!pending) return false;
+    const job = pending;
+    pending = null;
+    if (job.pattern) send(job);
+    else clearResults('Type a pattern to see its matches.', '');
+    return true;
   }
 
   function onResult(e) {

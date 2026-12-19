@@ -166,6 +166,15 @@
 }
 
 /* The flag names take room a phone doesn't have: letters only there. */
+/* Clipped rather than display: none, so screen readers still hear
+   "g global", not just "g". */
 @media (max-width: 480px) {
-    .rx-flags .chip span { display: none; }
+    .rx-flags .chip span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
 }

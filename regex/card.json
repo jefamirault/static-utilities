@@ -1,7 +1,7 @@
 {
   "title": "Regex Tester",
   "description": "Try a JavaScript regular expression against your text: matches highlight as you type, a table lists every match with its position and capture groups (named ones too), and a replace preview shows what $1 and $<name> would give. All seven flags are a click away. Patterns run in a background worker that is stopped after half a second, so a runaway pattern like (a+)+$ can't freeze the page.\n\nOne static page of plain HTML, CSS and JavaScript. Your text never leaves the browser.",
-  "screenshotAlt": "A date pattern with named groups highlighting three dates in the test text, with a table of matches and groups and a replace preview",
+  "screenshotAlt": "A date pattern with named groups highlighting three dates in the test text, above a table of each match with its groups and their positions",
   "accent": "regex",
   "category": "utility"
 }
