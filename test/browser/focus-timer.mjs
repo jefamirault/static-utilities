@@ -1,4 +1,4 @@
-// Click-through for pomodoro/. Run: node dev/browser-test.mjs pomodoro
+// Click-through for focus-timer/. Run: node dev/browser-test.mjs focus-timer
 // Phases last minutes, so the test moves the page's clock instead of waiting:
 // performance.now() gets a skew the test can add to.
 const $ = (id) => `document.getElementById('${id}')`;
@@ -89,7 +89,7 @@ export default async function (t) {
   await t.ev(jump(1));
   await t.sleep(500);
   t.check('without auto-advance the break waits for Start', await t.ev(`${phase} + ${text('primary')} + ${text('readout')}`) === 'shortStart1:00:00');
-  t.check('title back to normal when waiting', await t.ev('document.title') === 'Pomodoro Timer');
+  t.check('title back to normal when waiting', await t.ev('document.title') === 'Focus Timer');
 
   await t.ev(`document.querySelector('.phases [data-phase="long"]').click()`);
   t.check('phase buttons jump to a phase', await t.ev(`${phase} + ${text('readout')}`) === 'long15:00');
@@ -101,7 +101,7 @@ export default async function (t) {
   // Long content, then the real page width: under mobile emulation Chrome
   // widens innerWidth to fit overflow, so fitsWidth() alone can miss it.
   for (const w of [320, 390]) {
-    await t.ev(`localStorage.setItem('pomodoro:settings', JSON.stringify({ work: 180, short: 60, long: 120, every: 12, auto: true }))`);
+    await t.ev(`localStorage.setItem('focus-timer:settings', JSON.stringify({ work: 180, short: 60, long: 120, every: 12, auto: true }))`);
     await t.viewport(w, 800, { mobile: true });
     await t.go(t.url());
     await t.ev(`${$('settings')}.open = true`);

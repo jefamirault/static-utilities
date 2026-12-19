@@ -1,4 +1,4 @@
-// Pomodoro timer: focus phases alternating with short breaks, and a long
+// Focus Timer: work sessions alternating with short breaks, and a long
 // break after every few focus phases (the rules are in cycle.js).
 //
 // Timing works like the stopwatch's: a phase's end is a performance.now()
@@ -14,11 +14,11 @@
 // it back to full time; Reset on an untouched phase starts a new cycle.
 (function () {
   const fmt = window.TimeFormat;
-  const Cycle = window.PomodoroCycle;
+  const Cycle = window.FocusCycle;
   const $ = function (id) { return document.getElementById(id); };
   const now = function () { return performance.now(); };
   const baseTitle = document.title;
-  const KEY = 'pomodoro:settings';
+  const KEY = 'focus-timer:settings';
 
   let settings = Cycle.DEFAULTS;
   try { settings = Cycle.sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}

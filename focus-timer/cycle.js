@@ -1,5 +1,5 @@
-// The Pomodoro cycle with no DOM, so test/pomodoro.test.js can require() it.
-// In the browser it's window.PomodoroCycle.
+// The focus / break cycle with no DOM, so test/focus-timer.test.js can require() it.
+// In the browser it's window.FocusCycle.
 //
 // A session is a work phase, then a break: a short one, except after every
 // `every`-th work phase, which earns a long one. `done` counts the work phases
@@ -70,5 +70,5 @@
                 sanitize: sanitize, durationMs: durationMs, next: next, dots: dots,
                 progressText: progressText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.PomodoroCycle = api;
+  else root.FocusCycle = api;
 })(this);

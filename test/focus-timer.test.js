@@ -1,7 +1,7 @@
 // Run with: node --test test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const C = require('../pomodoro/cycle.js');
+const C = require('../focus-timer/cycle.js');
 
 test('sanitize falls back to defaults and clamps', () => {
   assert.deepEqual(C.sanitize(null), C.DEFAULTS);
