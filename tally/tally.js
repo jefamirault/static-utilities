@@ -37,9 +37,11 @@
   let undo = null;
   let undoTimer = 0;
 
-  function commit(next, keepUndo) {
+  // Every change closes the Undo offer: Undo restores a whole earlier state,
+  // so it would silently revert a rename, step or view change made since.
+  function commit(next) {
     state = next;
-    if (!keepUndo) clearUndo();
+    clearUndo();
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
     render();
   }
@@ -108,10 +110,10 @@
     name.spellcheck = false;
     name.addEventListener('input', function () {
       // Saved as typed; a blank field gets its default name back on leaving.
-      if (name.value.trim()) commit(Tally.rename(state, c.id, name.value), true);
+      if (name.value.trim()) commit(Tally.rename(state, c.id, name.value));
     });
     name.addEventListener('change', function () {
-      commit(Tally.rename(state, c.id, name.value), true);
+      commit(Tally.rename(state, c.id, name.value));
       name.value = counterById(c.id).name;
     });
     name.addEventListener('keydown', function (e) {
@@ -122,7 +124,8 @@
     remove.addEventListener('click', function () {
       const gone = counterById(c.id);
       const previous = state;
-      const index = state.counters.indexOf(gone);
+      // Where the card is on screen (the scoreboard may have reordered it).
+      const index = Array.prototype.indexOf.call(list.children, li);
       commit(Tally.remove(state, c.id));
       offerUndo(previous, 'Removed ' + gone.name + '.');
       // Keep focus nearby: the next card's remove button, or Add.
@@ -204,17 +207,17 @@
 
   addBtn.addEventListener('click', addCounter);
   stepInput.addEventListener('input', function () {
-    if (stepInput.value !== '') commit(Tally.setStep(state, stepInput.value), true);
+    if (stepInput.value !== '') commit(Tally.setStep(state, stepInput.value));
   });
   stepInput.addEventListener('change', function () {
-    commit(Tally.setStep(state, stepInput.value), true);
+    commit(Tally.setStep(state, stepInput.value));
     stepInput.value = String(state.step);
   });
   stepInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') stepInput.blur();
   });
   boardBtn.addEventListener('click', function () {
-    commit(Tally.setScoreboard(state, !state.scoreboard), true);
+    commit(Tally.setScoreboard(state, !state.scoreboard));
   });
   resetBtn.addEventListener('click', function () {
     const previous = state;

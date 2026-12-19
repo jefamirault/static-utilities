@@ -100,6 +100,37 @@ export default async function (t) {
   await t.key('u');
   t.check('…so U does nothing then', await t.ev(vals) === '1,0,0');
 
+  // Any edit closes the Undo offer, so Undo can't revert it (review #2).
+  const edits = [
+    ['a rename', `(() => { const n = ${card(0)}.querySelector('.counter-name'); n.focus(); n.value = 'Renamed'; n.dispatchEvent(new Event('input', { bubbles: true })); n.blur(); })()`],
+    ['a step change', `(() => { const s = ${$('step')}; s.value = '3'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); })()`],
+    ['the scoreboard toggle', `${$('scoreboard')}.click()`]
+  ];
+  for (const [what, edit] of edits) {
+    await t.ev(`${$('reset')}.disabled ? ${card(0)}.querySelector('.counter-plus').click() : null`);
+    await t.ev(`${$('reset')}.click()`);
+    const afterReset = await t.ev(`${names} + '|' + ${$('step')}.value + '|' + ${$('scoreboard')}.getAttribute('aria-pressed')`);
+    await t.ev(edit);
+    const afterEdit = await t.ev(`${names} + '|' + ${$('step')}.value + '|' + ${$('scoreboard')}.getAttribute('aria-pressed')`);
+    await t.ev('document.activeElement.blur()');
+    await t.key('u');
+    t.check(`${what} closes the Undo offer and survives U`, afterEdit !== afterReset && !(await t.ev(shown('undo-bar'))) && await t.ev(`${names} + '|' + ${$('step')}.value + '|' + ${$('scoreboard')}.getAttribute('aria-pressed')`) === afterEdit, afterEdit);
+  }
+
+  // Removing the top card of a sorted scoreboard keeps focus at the top
+  // (review #9). The last-added counter is pushed to the top, so its place
+  // on screen (first) and in the list (last) differ.
+  await t.ev(`${$('scoreboard')}.getAttribute('aria-pressed') === 'true' || ${$('scoreboard')}.click()`);
+  const lastId = await t.ev(`String(Math.max(...[...document.querySelectorAll('.counter')].map((li) => Number(li.dataset.id))))`);
+  await t.ev(`(() => { const s = ${$('step')}; s.value = '500'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await t.ev(`document.querySelector('.counter[data-id="${lastId}"] .counter-plus').click()`);
+  t.check('the last-added counter sorts to the top', await t.ev(`${card(0)}.dataset.id`) === lastId);
+  await t.ev(`${card(0)}.querySelector('.counter-remove').click()`);
+  t.check('focus moves to the new top card, not the bottom one', await t.ev(`document.activeElement === ${card(0)}.querySelector('.counter-remove')`), await t.ev(`document.activeElement.closest('.counter') && document.activeElement.closest('.counter').dataset.id`));
+  await t.ev(`${$('undo')}.click()`);
+  await t.ev(`${$('scoreboard')}.click()`);
+  await t.ev(`(() => { const s = ${$('step')}; s.value = '1'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+
   // Persistence.
   const before = await t.ev(`${names} + '|' + ${vals} + '|' + ${$('step')}.value + '|' + ${$('scoreboard')}.getAttribute('aria-pressed')`);
   await t.go(t.url());
