@@ -146,3 +146,41 @@ test('defaults and stored lists', () => {
   assert.equal(Z.sanitize('UTC'), null);
   assert.equal(Z.sanitize(Array(40).fill(0).map((_, i) => Z.allZones()[i])).length, Z.MAX_ZONES);
 });
+
+test('near the edge of the Date range nothing throws (review #6)', () => {
+  assert.equal(Z.clampInstant(8.64e15), Z.SAFE_MS);
+  assert.equal(Z.clampInstant(-8.64e15), -Z.SAFE_MS);
+  assert.equal(Z.clampInstant(0), 0);
+  for (const t of [Z.SAFE_MS, -Z.SAFE_MS]) {
+    for (const tz of ['UTC', 'Pacific/Kiritimati', 'Pacific/Pago_Pago', 'Asia/Tokyo', 'America/New_York']) {
+      assert.ok(Number.isFinite(Z.offsetMinutes(t, tz)), `${tz} ${t}`);
+      assert.equal(Z.zonedToUtc(Z.wall(t, tz), tz), t, `${tz} ${t}`);
+      // Any time on that wall date (a row edit) still resolves.
+      const w = Z.wall(t, tz);
+      for (const h of [0, 23]) assert.ok(Number.isFinite(Z.zonedToUtc({ y: w.y, mo: w.mo, d: w.d, h, mi: 59 }, tz)), `${tz} ${h}h`);
+    }
+  }
+  // The reviewer's repro: the wall time at the very edge no longer throws.
+  assert.doesNotThrow(() => Z.zonedToUtc(Z.wall(8.64e15, 'UTC'), 'UTC'));
+  // A wall time past the edge is NaN, and parsing refuses it.
+  assert.ok(Number.isNaN(Z.zonedToUtc({ y: 275760, mo: 9, d: 14, h: 0, mi: 0 }, 'America/New_York')));
+  assert.equal(Z.parseInstant('+275760-09-14T00:00', 'America/New_York'), null);
+});
+
+test('local mean time offsets with seconds round-trip exactly', () => {
+  // New York ran on local mean time, −4:56:02, until 1883.
+  const t = Date.parse('1850-06-01T12:00:00Z');
+  assert.equal(Z.offsetMinutes(t, 'America/New_York'), -296); // rounded, for labels
+  assert.equal(Z.zonedToUtc(Z.wall(t, 'America/New_York'), 'America/New_York'), t);
+  assert.equal(Z.zonedToUtc({ y: 1850, mo: 6, d: 1, h: 7, mi: 3, s: 58 }, 'America/New_York'), t);
+});
+
+test('ISO offsets out of range are refused (review #8)', () => {
+  assert.equal(Z.parseInstant('2026-12-18T14:00+99:99', 'UTC'), null);
+  assert.equal(Z.parseInstant('2026-12-18T14:00+24:00', 'UTC'), null);
+  assert.equal(Z.parseInstant('2026-12-18T14:00+05:60', 'UTC'), null);
+  assert.equal(Z.parseInstant('2026-12-18T14:00+14:00', 'UTC').ms, Date.parse('2026-12-18T00:00:00Z'));
+  assert.equal(Z.parseInstant('2026-12-18T14:00-23:59', 'UTC').ms, Date.parse('2026-12-19T13:59:00Z'));
+  // The ms threshold is 1e11, a 12-digit number (the page says so).
+  assert.equal(String(Z.MS_THRESHOLD).length, 12);
+});

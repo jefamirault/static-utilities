@@ -93,6 +93,7 @@
       time.className = 'zone-time';
       time.setAttribute('aria-label', 'Time in ' + city);
       time.addEventListener('change', function () { editRow(tz, time); });
+      time.addEventListener('blur', draw);
       li.appendChild(time);
 
       const date = el('div', 'zone-date');
@@ -137,7 +138,9 @@
   // ── Setting the instant ─────────────────────────────────────────────────
   // how: 'live' (the clock), 'scrub' (the slider: keeps its base), or
   // 'edit' (anything else the visitor typed or pressed).
+  // Clamped short of the Date range's edge, where Intl would throw.
   function setInstant(ms, how) {
+    ms = Zones.clampInstant(ms);
     st.instant = ms;
     st.live = how === 'live';
     if (how !== 'scrub') {
@@ -155,14 +158,21 @@
     const m = /^(\d{2}):(\d{2})/.exec(input.value);
     if (!m) { draw(); return; }
     const w = Zones.wall(st.instant, tz);
-    setInstant(Zones.zonedToUtc({ y: w.y, mo: w.mo, d: w.d, h: Number(m[1]), mi: Number(m[2]) }, tz), 'edit');
+    const ms = Zones.zonedToUtc({ y: w.y, mo: w.mo, d: w.d, h: Number(m[1]), mi: Number(m[2]) }, tz);
+    if (Number.isFinite(ms)) setInstant(ms, 'edit');
+    // draw() leaves a focused field alone, and the field is still focused
+    // here: show what was understood (02:30 on a spring-forward night is 03:30).
+    input.value = Zones.timeText(st.instant, tz);
   }
 
   whenInput.addEventListener('change', function () {
     const r = Zones.parseIso(whenInput.value, localTz);
     if (r) setInstant(r.ms, 'edit');
     else draw();
+    whenInput.value = Zones.inputValue(st.instant, localTz); // as in editRow()
   });
+  // A field left half-edited (or never committed) shows the instant again.
+  whenInput.addEventListener('blur', draw);
   nowBtn.addEventListener('click', goLive);
   scrub.addEventListener('input', function () {
     setInstant(st.base + Number(scrub.value) * 60000, 'scrub');
@@ -283,7 +293,7 @@
     if (kind === null) epochKind.textContent = 'Showing the moment above.';
   }
 
-  const KINDS = { seconds: 'Read as Unix seconds.', milliseconds: 'Read as Unix milliseconds (13 digits or more).',
+  const KINDS = { seconds: 'Read as Unix seconds.', milliseconds: 'Read as Unix milliseconds (12 digits or more).',
                   iso: 'Read as ISO 8601 with its offset.', local: 'Read as ISO 8601 in your zone (no offset given).' };
 
   epochInput.addEventListener('input', function () {

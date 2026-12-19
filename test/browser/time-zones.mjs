@@ -15,6 +15,16 @@ const insidePanel = `[...document.querySelectorAll('.panel *')].every((e) => {
   return r.width === 0 || getComputedStyle(e).position === 'absolute' || (r.left >= p.left - 0.5 && r.right <= p.right + 0.5);
 })`;
 
+// The UTC clock reading is the current minute, read just before or just after
+// (a minute can tick over between the two evaluations).
+async function showsNow(t, expr) {
+  const minute = `new Date().toISOString().slice(11, 16)`;
+  const before = await t.ev(minute);
+  const shown = await t.ev(expr);
+  const after = await t.ev(minute);
+  return shown === before || shown === after;
+}
+
 export default async function (t) {
   await t.send('Emulation.setTimezoneOverride', { timezoneId: 'America/New_York' });
   try {
@@ -33,8 +43,7 @@ async function run(t) {
   t.check('row time fields use their own size', await t.ev(`getComputedStyle(${row('UTC')}.querySelector('.zone-time')).fontSize`) === '18.4px');
   t.check('your zone marked', await t.ev(`${row('America/New_York')}.classList.contains('is-local')`));
   t.check('live at first', await t.ev(`${$('now')}.getAttribute('aria-pressed')`) === 'true');
-  const nowUtc = await t.ev(`new Date().toISOString().slice(11, 16)`);
-  t.check('live shows the current time', await t.ev(timeIn('UTC')) === nowUtc, await t.ev(timeIn('UTC')));
+  t.check('live shows the current time', await showsNow(t, timeIn('UTC')), await t.ev(timeIn('UTC')));
 
   // The datetime input sets the instant for every row.
   await t.ev(setAndChange($('when'), '2026-07-04T09:00'));
@@ -59,6 +68,21 @@ async function run(t) {
   await t.ev(setAndChange($('when'), '2026-03-08T02:30'));
   t.check('a time that doesn’t exist reads as after the jump', await t.ev(`${timeIn('UTC')} + ' ' + ${$('when')}.value`) === '07:30 2026-03-08T03:30');
 
+  // The same, typed into a focused field and committed (review #3): the field
+  // itself must show the time it was understood as, during and after focus.
+  const focusedEdit = (sel, value) => `(() => { const i = ${sel}; i.focus(); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event('change', { bubbles: true })); })()`;
+  await t.ev(setAndChange($('when'), '2026-03-08T01:00'));
+  await t.ev(focusedEdit(`${row('America/New_York')}.querySelector('.zone-time')`, '02:30'));
+  t.check('a focused row edited into the DST gap shows 03:30 at once', await t.ev(timeIn('America/New_York')) === '03:30', await t.ev(timeIn('America/New_York')));
+  await t.ev('document.activeElement.blur()');
+  t.check('…and after blur, matching the other rows', await t.ev(`${timeIn('America/New_York')} + ' ' + ${timeIn('UTC')} + ' ' + ${$('when')}.value`) === '03:30 07:30 2026-03-08T03:30');
+  await t.ev(focusedEdit($('when'), '2026-03-08T02:30'));
+  t.check('the focused datetime input shows the resolved time', await t.ev(`${$('when')}.value`) === '2026-03-08T03:30', await t.ev(`${$('when')}.value`));
+  await t.ev('document.activeElement.blur()');
+  t.check('…and keeps it after blur', await t.ev(`${$('when')}.value + ' ' + ${timeIn('America/New_York')}`) === '2026-03-08T03:30 03:30');
+  await t.ev(`(() => { const i = ${$('when')}; i.focus(); i.value = ''; i.blur(); })()`);
+  t.check('a field cleared and left shows the instant again', await t.ev(`${$('when')}.value`) === '2026-03-08T03:30');
+
   // The slider scrubs ±12 h from the last set instant.
   await t.ev(setAndChange($('when'), '2026-12-18T12:00'));
   await t.ev(`(() => { const s = ${$('scrub')}; s.value = '135'; s.dispatchEvent(new Event('input', { bubbles: true })); })()`);
@@ -68,7 +92,7 @@ async function run(t) {
   t.check('slider label says when', (await t.ev(`${$('scrub-label')}.textContent`)).startsWith('Showing'));
 
   await t.key('n');
-  t.check('N goes live again, slider back to 0', await t.ev(`${$('now')}.getAttribute('aria-pressed') + ${$('scrub')}.value`) === 'true0' && await t.ev(timeIn('UTC')) === await t.ev(`new Date().toISOString().slice(11, 16)`));
+  t.check('N goes live again, slider back to 0', await t.ev(`${$('now')}.getAttribute('aria-pressed') + ${$('scrub')}.value`) === 'true0' && await showsNow(t, timeIn('UTC')));
 
   // Add zones: search, arrow keys, Enter.
   await t.key('/');
@@ -111,6 +135,18 @@ async function run(t) {
   t.check('“Show in the zones” sets the instant', await t.ev(`${timeIn('UTC')} + ' ' + ${$('when')}.value`) === '00:00 1969-12-31T19:00');
   await t.ev(type($('epoch'), ''));
   t.check('empty box shows the shared instant', await t.ev(`${$('out-s')}.textContent`) === '0' && (await t.ev(`${$('epoch-kind')}.textContent`)).startsWith('Showing'));
+  // The edge of the Date range (review #6): no RangeError, the instant is clamped.
+  await t.ev(type($('epoch'), '8640000000000000'));
+  await t.ev(`${$('epoch-use')}.click()`);
+  await t.ev('document.activeElement.blur()');
+  await t.key(']'); await t.key(']');
+  t.check('8640000000000000 then ] stays usable', /^\d{2}:\d{2}$/.test(await t.ev(timeIn('UTC'))) && (await t.ev(`${$('when')}.value`)).startsWith('275760-09-'), await t.ev(`${$('when')}.value`));
+  await t.ev(type($('epoch'), '-8640000000000000'));
+  await t.ev(`${$('epoch-use')}.click()`);
+  await t.ev('document.activeElement.blur()');
+  await t.key('[');
+  t.check('…and the negative edge with [', /^\d{2}:\d{2}$/.test(await t.ev(timeIn('UTC'))), await t.ev(timeIn('UTC')));
+  t.check('ms threshold copy says 12 digits', await t.ev(`(() => { const i = ${$('epoch')}; i.value = '100000000000'; i.dispatchEvent(new Event('input', { bubbles: true })); return ${$('epoch-kind')}.textContent; })()`) === 'Read as Unix milliseconds (12 digits or more).');
 
   t.check('home link set from site.js', await t.ev(`document.querySelector('a[data-home]').getAttribute('href')`) !== '/');
   // Long content, then the real page width: under mobile emulation Chrome

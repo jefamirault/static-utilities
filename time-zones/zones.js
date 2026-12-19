@@ -51,10 +51,17 @@
     return d.getTime();
   }
 
-  // Minutes `tz` is ahead of UTC at instant `ms` (New York in winter: −300).
-  function offsetMinutes(ms, tz) {
+  // Milliseconds `tz` is ahead of UTC at instant `ms`, to the second: before
+  // standard time, zones ran on local mean time (Amsterdam was +0:19:32).
+  function offsetMs(ms, tz) {
     const whole = Math.floor(ms / 1000) * 1000;
-    return Math.round((utcOf(wall(whole, tz)) - whole) / 60000);
+    return utcOf(wall(whole, tz)) - whole;
+  }
+
+  // Minutes `tz` is ahead of UTC at instant `ms` (New York in winter: −300),
+  // rounded: for labels.
+  function offsetMinutes(ms, tz) {
+    return Math.round(offsetMs(ms, tz) / 60000);
   }
 
   function sameWall(a, b) {
@@ -66,11 +73,16 @@
   // or none (clocks went forward: it is read with the offset from before the
   // change, so 02:30 on a spring-forward night becomes 03:30), the same as
   // the browser does for its own zone.
+  //
+  // The offsets are probed a day either side, kept inside the Date range so a
+  // wall time near its edge can't throw. NaN for a wall time outside it.
   function zonedToUtc(w, tz) {
     const asUtc = utcOf(w);
-    const before = asUtc - offsetMinutes(asUtc - 86400000, tz) * 60000;
-    const after = asUtc - offsetMinutes(asUtc + 86400000, tz) * 60000;
-    const valid = [before, after].filter(function (t) { return sameWall(wall(t, tz), w); });
+    if (!Number.isFinite(asUtc) || Math.abs(asUtc) > MAX_MS) return NaN;
+    const probe = function (t) { return offsetMs(Math.max(-PROBE_MS, Math.min(PROBE_MS, t)), tz); };
+    const before = asUtc - probe(asUtc - 86400000);
+    const after = asUtc - probe(asUtc + 86400000);
+    const valid = [before, after].filter(function (t) { return Math.abs(t) <= MAX_MS && sameWall(wall(t, tz), w); });
     return valid.length ? Math.min.apply(null, valid) : before;
   }
 
@@ -129,6 +141,15 @@
 
   // ── Parsing ─────────────────────────────────────────────────────────────
   const MAX_MS = 8.64e15; // the range of a JavaScript Date
+  // Every zone's wall clock (up to ±14 h) at this instant, and a day either
+  // side of it, still fits in a Date; offsetMinutes() needs that.
+  const PROBE_MS = MAX_MS - 86400000;
+  // The furthest the shared instant may go, with room to edit a row's time
+  // anywhere in that day: four days inside the Date range.
+  const SAFE_MS = MAX_MS - 4 * 86400000;
+  function clampInstant(ms) {
+    return Math.max(-SAFE_MS, Math.min(SAFE_MS, ms));
+  }
 
   // A Unix timestamp, seconds or milliseconds. Anything 1e11 or more (in
   // size) is read as milliseconds: as seconds that would be after the year
@@ -163,7 +184,10 @@
       let off = 0;
       if (m[8].toUpperCase() !== 'Z') {
         const digits = m[8].replace(':', '');
-        off = (Number(digits.slice(1, 3)) * 60 + Number(digits.slice(3, 5) || 0)) * (digits[0] === '-' ? -1 : 1);
+        const oh = Number(digits.slice(1, 3));
+        const om = Number(digits.slice(3, 5) || 0);
+        if (oh > 23 || om > 59) return null; // "+99:99" is no offset
+        off = (oh * 60 + om) * (digits[0] === '-' ? -1 : 1);
       }
       ms = utcOf(w) - off * 60000;
     } else {
@@ -264,7 +288,8 @@
                 abbreviation: abbreviation, dayShift: dayShift, inputValue: inputValue,
                 parseEpoch: parseEpoch, parseIso: parseIso, parseInstant: parseInstant, toIso: toIso,
                 allZones: allZones, currentName: currentName, search: search, defaults: defaults, sanitize: sanitize,
-                MAX_ZONES: MAX_ZONES, MS_THRESHOLD: MS_THRESHOLD };
+                MAX_ZONES: MAX_ZONES, MS_THRESHOLD: MS_THRESHOLD, MAX_MS: MAX_MS, SAFE_MS: SAFE_MS,
+                clampInstant: clampInstant };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Zones = api;
 })(this);
