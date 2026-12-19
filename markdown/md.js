@@ -32,17 +32,43 @@
 (function (root) {
   // ── Block structure ────────────────────────────────────────────────────
 
-  const FENCE = /^( {0,3})(`{3,}|~{3,})[ \t]*(.*?)[ \t]*$/;
-  const ATX = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+  // No lazy (.*?) before a trailing [ \t]*$ in these: on a line with
+  // thousands of spaces that backtracks quadratically. Trimming and closing
+  // hashes are handled in code (atxText) instead.
+  const FENCE = /^( {0,3})(`{3,}|~{3,})(.*)$/;
+  const ATX = /^ {0,3}(#{1,6})(?:[ \t](.*))?$/;
   const HR = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
   const BQ = /^ {0,3}> ?/;
   const LIST = /^( {0,3})([-*+]|(\d{1,9})([.)]))([ \t]+.*)?$/;
   const SETEXT = /^ {0,3}(=+|-+)[ \t]*$/;
-  const TABLE_DELIM = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
+  const TABLE_CELL = /^:?-+:?$/;
 
   // Quotes and lists nest at most this deep; past it their markers are
   // plain text. Keeps "> > > > …" thousands deep from overflowing the stack.
   const MAX_NESTING = 50;
+
+  // A table's delimiter row: pipes, and cells like ---, :--, --: or :-:.
+  function isDelimRow(line) {
+    return line.indexOf('|') !== -1 && indentOf(line) < 4 &&
+      splitRow(line).every(function (c) { return TABLE_CELL.test(c); });
+  }
+
+  // A heading's text without the optional closing run of #s ("# Title ##").
+  function atxText(s) {
+    s = (s || '').trim();
+    let k = s.length;
+    while (k > 0 && s[k - 1] === '#') k--;
+    if (k === s.length) return s;
+    if (k === 0) return '';
+    return s[k - 1] === ' ' || s[k - 1] === '\t' ? s.slice(0, k).trim() : s;
+  }
+
+  // Strip trailing spaces with a loop: / +$/ is quadratic on long space runs.
+  function trailingSpaces(s) {
+    let k = s.length;
+    while (k > 0 && s[k - 1] === ' ') k--;
+    return s.length - k;
+  }
 
   function isBlank(line) { return !/\S/.test(line); }
   function indentOf(line) { return line.match(/^ */)[0].length; }
@@ -50,7 +76,9 @@
   // A fence opener: backtick fences can't have a backtick in the info string.
   function fenceOf(line) {
     const m = FENCE.exec(line);
-    if (!m || (m[2][0] === '`' && m[3].indexOf('`') !== -1)) return null;
+    if (!m) return null;
+    m[3] = m[3].trim();
+    if (m[2][0] === '`' && m[3].indexOf('`') !== -1) return null;
     return m;
   }
 
@@ -77,7 +105,7 @@
 
     function flushPara() {
       if (!para) return;
-      out.push({ type: 'paragraph', children: parseInline(para.join('\n').replace(/\s+$/, '')) });
+      out.push({ type: 'paragraph', children: parseInline(para.join('\n').trimEnd()) });
       para = null;
     }
 
@@ -114,7 +142,7 @@
 
       if ((m = ATX.exec(line))) {
         flushPara();
-        out.push({ type: 'heading', level: m[1].length, children: parseInline((m[2] || '').trim()) });
+        out.push({ type: 'heading', level: m[1].length, children: parseInline(atxText(m[2])) });
         i++;
         continue;
       }
@@ -169,7 +197,7 @@
 
       // A table: a row with pipes, then a delimiter row with as many cells.
       if (line.indexOf('|') !== -1 && i + 1 < lines.length && lines[i + 1].indexOf('|') !== -1 &&
-          TABLE_DELIM.test(lines[i + 1])) {
+          isDelimRow(lines[i + 1])) {
         const head = splitRow(line);
         const delims = splitRow(lines[i + 1]);
         if (head.length === delims.length) {
@@ -277,13 +305,32 @@
     return typeof url === 'string' && /^https?:\/\/[^\s]/i.test(url) && !/[\u0000-\u001f\u007f]/.test(url);
   }
 
+  // Inline nesting (emphasis inside emphasis, an image inside a link's
+  // text) also stops at MAX_NESTING levels, counted across both, so the tree
+  // stays shallow enough to render without overflowing the stack.
+  const depths = new WeakMap();
+  function depthOf(node) { return depths.get(node) || 0; }
+  function maxDepth(nodes) {
+    let d = 0;
+    for (const node of nodes) d = Math.max(d, depthOf(node));
+    return d;
+  }
+  function nest(node, children) {
+    depths.set(node, 1 + maxDepth(children));
+    return node;
+  }
+
   // inLink: inside a link's text, where another link can't start.
-  function parseInline(text, inLink) {
+  // depth: how deeply this text is nested inside links/images already.
+  function parseInline(text, inLink, depth) {
+    depth = depth || 0;
     const nodes = [];
     const delims = [];
     let buf = '';
     let i = 0;
     const n = text.length;
+    const canNest = depth < MAX_NESTING;
+    let brackets = null; // where each '[' closes, worked out on first use
 
     function flush() {
       if (buf) { nodes.push({ type: 'text', value: buf }); buf = ''; }
@@ -313,19 +360,21 @@
         continue;
       }
 
-      if ((c === '!' && text[i + 1] === '[') || (c === '[' && !inLink)) {
+      if (canNest && ((c === '!' && text[i + 1] === '[') || (c === '[' && !inLink))) {
         const isImage = c === '!';
-        const link = scanLink(text, isImage ? i + 1 : i);
+        if (!brackets) brackets = matchBrackets(text);
+        const link = scanLink(text, isImage ? i + 1 : i, brackets);
         if (link) {
           const raw = text.slice(i, link.end);
           if (!isSafeUrl(link.dest)) {
             buf += raw;
           } else if (isImage) {
             flush();
-            nodes.push({ type: 'image', src: link.dest, title: link.title, alt: plainText(parseInline(link.label, true)) });
+            nodes.push({ type: 'image', src: link.dest, title: link.title, alt: plainText(parseInline(link.label, true, depth + 1)) });
           } else {
             flush();
-            nodes.push({ type: 'link', href: link.dest, title: link.title, children: parseInline(link.label, true) });
+            const children = parseInline(link.label, true, depth + 1);
+            nodes.push(nest({ type: 'link', href: link.dest, title: link.title, children: children }, children));
           }
           i = link.end;
           continue;
@@ -337,7 +386,7 @@
 
       if (c === '<' && !inLink) {
         const m = /^<(https?:\/\/[^\s<>]*)>/i.exec(text.slice(i, i + 2048));
-        if (m) {
+        if (m && isSafeUrl(m[1])) {
           flush();
           nodes.push({ type: 'link', href: m[1], title: '', children: [{ type: 'text', value: m[1] }] });
           i += m[0].length;
@@ -348,7 +397,7 @@
       if ((c === 'h' || c === 'H') && !inLink && (i === 0 || !/[\p{L}\p{N}]/u.test(text[i - 1]))) {
         BARE_URL.lastIndex = i;
         const m = BARE_URL.exec(text);
-        if (m) {
+        if (m && isSafeUrl(m[0])) {
           flush();
           nodes.push({ type: 'link', href: m[0], title: '', children: [{ type: 'text', value: m[0] }] });
           i += m[0].length;
@@ -379,12 +428,13 @@
       }
 
       if (c === '\n') {
-        if (/ {2,}$/.test(buf)) {
-          buf = buf.replace(/ +$/, '');
+        const sp = trailingSpaces(buf);
+        buf = buf.slice(0, buf.length - sp);
+        if (sp >= 2) {
           flush();
           nodes.push({ type: 'br' });
         } else {
-          buf = buf.replace(/ +$/, '') + '\n';
+          buf += '\n';
         }
         i++;
         while (text[i] === ' ' || text[i] === '\t') i++;
@@ -395,8 +445,7 @@
       i++;
     }
     flush();
-    processEmphasis(nodes, delims);
-    return mergeText(nodes);
+    return mergeText(processEmphasis(nodes, delims, MAX_NESTING - depth));
   }
 
   function runLength(text, i, ch) {
@@ -418,14 +467,13 @@
     return -1;
   }
 
-  // [label](dest "title") starting at the '[' at i: the label (brackets may
-  // nest), the destination (<...> or up to whitespace, parentheses
-  // balanced) and an optional title. null if it isn't one.
-  function scanLink(text, i) {
-    let depth = 0;
-    let j = i;
-    let close = -1;
-    for (; j < text.length; j++) {
+  // Where each '[' closes (nesting counted, escapes and code spans skipped),
+  // in one pass with a stack: scanning ahead from every '[' would be
+  // quadratic on "[[[[…".
+  function matchBrackets(text) {
+    const close = new Map();
+    const stack = [];
+    for (let j = 0; j < text.length; j++) {
       const c = text[j];
       if (c === '\\') { j++; continue; }
       if (c === '`') {
@@ -434,11 +482,19 @@
         j = end === -1 ? j + len - 1 : end + len - 1;
         continue;
       }
-      if (c === '[') depth++;
-      else if (c === ']' && --depth === 0) { close = j; break; }
+      if (c === '[') stack.push(j);
+      else if (c === ']' && stack.length) close.set(stack.pop(), j);
     }
+    return close;
+  }
+
+  // [label](dest "title") starting at the '[' at i: the label (brackets may
+  // nest), the destination (<...> or up to whitespace, parentheses
+  // balanced) and an optional title. null if it isn't one.
+  function scanLink(text, i, brackets) {
+    const close = brackets.has(i) ? brackets.get(i) : -1;
     if (close === -1 || text[close + 1] !== '(') return null;
-    j = close + 2;
+    let j = close + 2;
     const skip = function () { while (j < text.length && /[ \t\n]/.test(text[j])) j++; };
     skip();
     let dest = '';
@@ -482,49 +538,107 @@
 
   // CommonMark's "process emphasis": match each closer with the nearest
   // opener of the same character, wrap what's between, and leave unmatched
-  // delimiters as literal text.
-  function processEmphasis(nodes, delims) {
-    let ci = 0;
-    while (ci < delims.length) {
-      const closer = delims[ci];
-      if (!closer.canClose) { ci++; continue; }
-      let oi = ci - 1;
-      for (; oi >= 0; oi--) {
-        const o = delims[oi];
+  // delimiters as literal text. Nodes and delimiters are linked lists, and
+  // "openers bottom" remembers where a failed search for each kind of
+  // closer stopped, so "*_*_*_…" stays linear. A wrap that would nest
+  // deeper than maxNest levels is skipped (its delimiters stay text).
+  function processEmphasis(nodes, delims, maxNest) {
+    if (!delims.length) return nodes;
+    const head = { next: null };
+    let tail = head;
+    const itemOf = new Map();
+    for (const node of nodes) {
+      const item = { n: node, prev: tail, next: null };
+      tail.next = item;
+      tail = item;
+      itemOf.set(node, item);
+    }
+    for (let k = 0; k < delims.length; k++) {
+      delims[k].item = itemOf.get(delims[k].node);
+      delims[k].prev = delims[k - 1] || null;
+      delims[k].next = delims[k + 1] || null;
+    }
+    function unlinkItem(item) {
+      item.prev.next = item.next;
+      if (item.next) item.next.prev = item.prev;
+    }
+    function unlinkDelim(d) {
+      if (d.prev) d.prev.next = d.next;
+      if (d.next) d.next.prev = d.prev;
+      d.gone = true;
+    }
+
+    const bottom = {};
+    // Once a wrap would be too deep, every delimiter up to that opener sits
+    // left of the too-deep node, so any later pair using one would wrap it
+    // too: searches stop at this floor from then on.
+    let floor = null;
+    let closer = delims[0];
+    while (closer) {
+      if (!closer.canClose) { closer = closer.next; continue; }
+      const key = closer.char + (closer.canOpen ? 1 : 0) + (closer.orig % 3);
+      const stop = bottom[key] && !bottom[key].gone ? bottom[key] : null;
+      let opener = null;
+      for (let o = closer.prev; o && o !== stop && o !== floor; o = o.prev) {
         if (o.char !== closer.char || !o.canOpen) continue;
         // The "rule of 3": a delimiter that can both open and close can't
         // pair with one whose total length makes a multiple of 3.
-        if ((o.canClose || closer.canOpen) && (o.orig + closer.orig) % 3 === 0 && !(o.orig % 3 === 0 && closer.orig % 3 === 0)) continue;
+        if ((o.canClose || closer.canOpen) && (o.orig + closer.orig) % 3 === 0 &&
+            !(o.orig % 3 === 0 && closer.orig % 3 === 0)) continue;
+        opener = o;
         break;
       }
-      if (oi < 0) {
-        if (!closer.canOpen) delims.splice(ci, 1);
-        else ci++;
+      if (opener) {
+        // Too deep? Walk forward from the opener to the first node already
+        // at the limit (right after the opener in "*a *a … a* a*").
+        for (let it = opener.item.next; it !== closer.item; it = it.next) {
+          if (depthOf(it.n) >= maxNest) {
+            floor = opener;
+            opener = null;
+            break;
+          }
+        }
+        if (!opener) {
+          const next = closer.next;
+          if (!closer.canOpen) unlinkDelim(closer);
+          closer = next;
+          continue;
+        }
+      } else {
+        bottom[key] = closer.prev;
+      }
+      if (!opener) {
+        const next = closer.next;
+        if (!closer.canOpen) unlinkDelim(closer);
+        closer = next;
         continue;
       }
-      const opener = delims[oi];
+      const children = [];
+      for (let it = opener.item.next; it !== closer.item; it = it.next) children.push(it.n);
       const use = closer.char === '~' ? 2 : (opener.count >= 2 && closer.count >= 2 ? 2 : 1);
       const type = closer.char === '~' ? 'del' : use === 2 ? 'strong' : 'em';
-      const oIdx = nodes.indexOf(opener.node);
-      const cIdx = nodes.indexOf(closer.node);
-      const inner = nodes.splice(oIdx + 1, cIdx - oIdx - 1);
-      nodes.splice(oIdx + 1, 0, { type: type, children: mergeText(inner) });
-      delims.splice(oi + 1, ci - oi - 1);
-      ci = oi + 1;
+      const merged = mergeText(children);
+      const wrapper = { n: nest({ type: type, children: merged }, merged), prev: opener.item, next: closer.item };
+      opener.item.next = wrapper;
+      closer.item.prev = wrapper;
+      for (let d = opener.next; d !== closer; d = d.next) d.gone = true;
+      opener.next = closer;
+      closer.prev = opener;
       opener.count -= use;
       closer.count -= use;
       opener.node.value = opener.node.value.slice(use);
       closer.node.value = closer.node.value.slice(use);
-      if (!opener.count) {
-        nodes.splice(nodes.indexOf(opener.node), 1);
-        delims.splice(oi, 1);
-        ci--;
-      }
+      if (!opener.count) { unlinkItem(opener.item); unlinkDelim(opener); }
       if (!closer.count) {
-        nodes.splice(nodes.indexOf(closer.node), 1);
-        delims.splice(ci, 1);
+        const next = closer.next;
+        unlinkItem(closer.item);
+        unlinkDelim(closer);
+        closer = next;
       }
     }
+    const out = [];
+    for (let it = head.next; it; it = it.next) out.push(it.n);
+    return out;
   }
 
   function mergeText(nodes) {

@@ -162,3 +162,42 @@ test('pathological input stays fast', () => {
   M.parse('# heading\n\nSome **text** and [a link](https://x.com).\n\n'.repeat(3000));
   assert.ok(Date.now() - t0 < 3000, 'took ' + (Date.now() - t0) + ' ms');
 });
+
+test('review #1: deep inline nesting is capped, not a stack overflow', () => {
+  const imgs = M.parse('!['.repeat(3000) + 'x' + '](https://a.com)'.repeat(3000));
+  assert.ok(M.toHtml(imgs).includes('<img'));
+  const ems = M.toHtml(M.parse('*a '.repeat(5000) + 'x' + ' a*'.repeat(5000)));
+  assert.equal((ems.match(/<em>/g) || []).length, 50);
+  // Links inside emphasis inside links share the same budget.
+  const depth = (nodes) => Math.max(0, ...nodes.map((n) => 1 + depth(n.children || [])));
+  const mixed = M.parse(('*[' + '_a ').repeat(400) + 'x' + (' a_' + '](https://l.com)*').repeat(400)).children[0].children;
+  assert.ok(depth(mixed) <= 51, 'depth ' + depth(mixed));
+  // Ordinary nesting is untouched.
+  assert.equal(M.toHtml(M.parse('*a **b _c_ d** e*')), '<p><em>a <strong>b <em>c</em> d</strong> e</em></p>\n');
+});
+
+test('review #2: long runs of spaces parse in linear time (no regex backtracking)', () => {
+  const sp = ' '.repeat(100000);
+  const inputs = ['# a' + sp + 'b', '```a' + sp + 'b', '| a |\n|-' + sp + 'x', 'a' + sp + 'b\nc', 'a' + sp + '\n' + sp + 'b',
+    'a\n=' + sp + 'x', '['.repeat(100000), '!['.repeat(50000), '*_'.repeat(50000)];
+  for (const s of inputs) {
+    const t0 = Date.now();
+    M.toHtml(M.parse(s));
+    assert.ok(Date.now() - t0 < 500, JSON.stringify(s.slice(0, 12)) + ' took ' + (Date.now() - t0) + ' ms');
+  }
+  // Heading and fence text are still trimmed, closing #s still dropped.
+  assert.equal(html('#   Title   ##   '), '<h1>Title</h1>\n');
+  assert.equal(html('# foo#'), '<h1>foo#</h1>\n');
+  assert.equal(html('### ###'), '<h3></h3>\n'); // CommonMark: the closing run can be everything
+  assert.equal(html('```   js   \nx\n```'), '<pre><code class="language-js">x\n</code></pre>\n');
+});
+
+test('review #3: autolinks and bare URLs go through isSafeUrl too', () => {
+  for (const s of ['<https://>', '<https://a\u0001b>', 'https://a\u0001b']) {
+    const nodes = M.parseInline(s);
+    assert.ok(nodes.every((n) => n.type === 'text'), JSON.stringify(s) + ' → ' + JSON.stringify(nodes));
+    assert.equal(M.plainText(nodes), s);
+  }
+  assert.equal(html('<https://>'), '<p>&lt;https://&gt;</p>\n');
+  assert.equal(M.parseInline('<https://ok.com>')[0].type, 'link');
+});
