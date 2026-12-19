@@ -153,7 +153,12 @@
     if (!ctx || ctx.state !== 'running') return;
     const shift = ctx.currentTime - performance.now() / 1000;
     run.state.nextTime += shift;
-    run.queue.forEach(function (tick) { tick.time += shift; });
+    // The clicks already planned on the old clock had no sound: give the
+    // ones still ahead theirs, so the first downbeat isn't silent.
+    run.queue.forEach(function (tick) {
+      tick.time += shift;
+      if (tick.time >= ctx.currentTime) click(tick);
+    });
     run.audio = true;
   }
 

@@ -85,6 +85,27 @@ export default async function (t) {
   await t.go(t.url());
   t.check('settings persist across a reload', await t.ev(`${$('bpm')}.value + ${$('beats-per-bar')}.value + document.querySelector('[aria-pressed="true"][data-subdiv]').dataset.subdiv`) === '603triplets');
 
+  // Safari / mobile: the AudioContext starts suspended and resumes a moment
+  // after Start (review #4). The first downbeat must still sound.
+  await t.ev(`localStorage.setItem('metronome:settings', JSON.stringify({ bpm: 30, beats: 4, subdiv: 'none' }))`);
+  await t.go(t.url());
+  await t.ev(countClicks);
+  await t.ev(`(() => {
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor() {
+        super();
+        let state = 'suspended';
+        Object.defineProperty(this, 'state', { get: () => state });
+        this.resume = () => new Promise((resolve) => setTimeout(() => { state = 'running'; resolve(); }, 5));
+      }
+    };
+  })()`);
+  await t.click('#primary'); // a real click: the audio needs a user gesture
+  await t.sleep(400);
+  t.check('suspended-then-resumed audio: beat 1 sounds (30 BPM, within 0.4 s)', await t.ev('window.__osc') === 1 && await t.ev(lit) === 0, await t.ev('window.__osc') + ' lit ' + await t.ev(lit));
+  await t.ev(`${$('primary')}.click()`);
+
   t.check('home link set from site.js', await t.ev(`document.querySelector('a[data-home]').getAttribute('href')`) !== '/');
   // Long content, then the real page width: under mobile emulation Chrome
   // widens innerWidth to fit overflow, so fitsWidth() alone can miss it.
