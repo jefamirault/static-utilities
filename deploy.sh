@@ -96,3 +96,8 @@ if [[ ${#missing[@]} -gt 0 ]]; then
   echo "Not on the apps certificate yet: ${missing[*]}"
   echo "Add them (every current name plus the new ones) with server/add-certificate-names.sh."
 fi
+
+# The deployed apps' addresses, last, so the terminal makes them clickable.
+echo
+echo "Done. Deployed:"
+for app in "${APPS[@]}"; do echo "  https://$app.$APPS_DOMAIN/"; done
