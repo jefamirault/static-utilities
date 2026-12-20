@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metronome</title>
+  <meta name="description" content="A metronome with tap tempo, an accented first beat and subdivisions. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="metronome.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Metronome</h1>
+  <p class="tool-lede">A steady click from 30 to 300 beats per minute. Tap a tempo in, accent the first beat, add subdivisions.</p>
+
+  <div class="panel">
+    <ol class="beats" id="beats" aria-hidden="true"></ol>
+
+    <div class="tempo">
+      <button type="button" class="btn step" data-step="-5" aria-label="Slower by 5">&minus;5</button>
+      <button type="button" class="btn step" data-step="-1" aria-label="Slower by 1">&minus;1</button>
+      <label class="bpm">
+        <input type="number" id="bpm" min="30" max="300" inputmode="numeric" aria-label="Beats per minute" value="120">
+        <span>BPM</span>
+      </label>
+      <button type="button" class="btn step" data-step="1" aria-label="Faster by 1">+1</button>
+      <button type="button" class="btn step" data-step="5" aria-label="Faster by 5">+5</button>
+    </div>
+    <p class="marking" id="marking">Allegro</p>
+    <input type="range" id="slider" min="30" max="300" step="1" value="120" aria-label="Tempo">
+
+    <div class="options">
+      <label class="field">Beats per bar
+        <select id="beats-per-bar"></select>
+      </label>
+      <div class="field">
+        <span id="subdiv-label">Subdivision</span>
+        <div class="segmented subdivs" role="group" aria-labelledby="subdiv-label">
+          <button type="button" data-subdiv="none" aria-pressed="true" title="One click per beat">None</button>
+          <button type="button" data-subdiv="eighths" aria-pressed="false" title="Eighth notes: two clicks per beat">8ths</button>
+          <button type="button" data-subdiv="triplets" aria-pressed="false" title="Triplets: three clicks per beat">Triplets</button>
+          <button type="button" data-subdiv="sixteenths" aria-pressed="false" title="Sixteenth notes: four clicks per beat">16ths</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn tap" id="tap">Tap</button>
+      <button type="button" class="btn btn--primary" id="primary">Start</button>
+    </div>
+    <p class="status" id="status" aria-live="polite"></p>
+  </div>
+
+  <p class="keys"><kbd>Space</kbd> start / stop &nbsp; <kbd>T</kbd> tap &nbsp; <kbd>&uarr;</kbd><kbd>&darr;</kbd> &plusmn;1 BPM &nbsp; <kbd>&rarr;</kbd><kbd>&larr;</kbd> &plusmn;5 BPM</p>
+</div>
+
+<script src="site.js"></script>
+<script src="tempo.js"></script>
+<script src="metronome.js"></script>
+</body>
+</html>

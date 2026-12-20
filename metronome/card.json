@@ -1,0 +1,7 @@
+{
+  "title": "Metronome",
+  "description": "A metronome from 30 to 300 BPM with tap tempo, 1 to 12 beats per bar with an accented first beat, and eighth, triplet or sixteenth subdivisions. Clicks are scheduled on the Web Audio clock, so they stay exactly in time.\n\nOne static page of plain HTML, CSS and JavaScript.",
+  "screenshotAlt": "The metronome running at 96 BPM in 3/4 with eighth-note subdivisions, the second beat lit",
+  "accent": "metronome",
+  "category": "utility"
+}

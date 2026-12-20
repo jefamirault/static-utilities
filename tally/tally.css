@@ -1,0 +1,175 @@
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+}
+
+.toolbar .btn { min-width: 0; }
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--mono);
+    font-size: 0.85em;
+    color: var(--panel-muted);
+}
+
+.panel .step input[type="number"] {
+    width: 4.2em;
+    padding: 0.4em 0.5em;
+    font-family: var(--mono);
+    text-align: center;
+}
+
+/* ── Counter cards ─────────────────────────────────────────────────────── */
+.counters {
+    list-style: none;
+    margin: 1.25em 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13em, 1fr));
+    gap: 0.9em;
+}
+
+.counter {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    padding: 0.8em;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid transparent;
+}
+
+.counter.is-leader {
+    border-color: var(--warn);
+    background: rgba(240, 179, 90, 0.08);
+}
+
+.counter-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.counter-key {
+    flex: none;
+    min-width: 1.5em;
+    font-family: var(--mono);
+    font-size: 0.75em;
+    color: var(--panel-muted);
+    text-align: center;
+}
+
+.counter-key:empty { visibility: hidden; }
+
+/* The name reads as a title until it is focused. */
+.panel input.counter-name {
+    flex: 1 1 auto;
+    width: 100%;
+    font-weight: 500;
+    padding: 0.25em 0.4em;
+    background: transparent;
+    border-color: transparent;
+}
+
+.panel input.counter-name:hover { border-color: rgba(255, 255, 255, 0.12); }
+
+.counter-remove {
+    flex: none;
+    font: inherit;
+    font-size: 1.2em;
+    line-height: 1;
+    width: 1.8em;
+    height: 1.8em;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--panel-muted);
+    cursor: pointer;
+}
+
+.counter-remove:hover { color: var(--danger); border-color: rgba(255, 255, 255, 0.15); }
+
+.counter-remove:focus-visible {
+    outline: 2px solid var(--green-light);
+    outline-offset: 2px;
+}
+
+.counter-lead {
+    display: none;
+    position: absolute;
+    top: -0.75em;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.1em 0.6em;
+    border-radius: 999px;
+    background: var(--warn);
+    color: #2e2210;
+    font-family: var(--mono);
+    font-size: 0.75em;
+}
+
+.counter.is-leader .counter-lead { display: block; }
+
+.counter-value {
+    font-family: var(--mono);
+    font-weight: 300;
+    font-size: 3.5rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    text-align: center;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.counter-value.is-long { font-size: 2.2rem; }
+
+.counter-value.is-bumped { animation: bump 180ms ease-out; }
+
+@keyframes bump {
+    from { transform: scale(1.12); color: var(--green-light); }
+    to { transform: scale(1); }
+}
+
+/* Big targets: + is the one pressed most, so it gets the most room. */
+.counter-buttons {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 0.5em;
+}
+
+.counter-buttons .btn {
+    min-width: 0;
+    min-height: 3.2em;
+    font-size: 1.1em;
+    touch-action: manipulation;
+}
+
+.empty {
+    text-align: center;
+    color: var(--panel-muted);
+    margin: 1.5em 0 0.5em;
+}
+
+.undo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75em;
+    margin-top: 1.25em;
+    padding: 0.6em 0.9em;
+    border-radius: 10px;
+    background: var(--panel-raised);
+    font-size: 0.9em;
+}
+
+.undo[hidden] { display: none; }
+
+.undo .chip { color: var(--green-light); border-color: var(--green-light); }
+
+.chip:disabled { opacity: 0.4; cursor: default; }
