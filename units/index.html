@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit Converter</title>
+  <meta name="description" content="Convert length, mass, temperature, volume, area, speed, time, data, pressure and energy. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="units.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Unit Converter</h1>
+  <p class="tool-lede">Type in either box. Exact definitions, no rounding surprises, nothing sent anywhere.</p>
+
+  <div class="panel">
+    <div class="cats" id="cats" role="group" aria-label="Category"></div>
+
+    <div class="sides">
+      <div class="side">
+        <input type="text" id="val-a" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Value to convert">
+        <select id="unit-a" aria-label="Unit to convert from"></select>
+      </div>
+      <button type="button" class="btn swap" id="swap" aria-label="Swap units" title="Swap units (S)">&#8644;</button>
+      <div class="side">
+        <input type="text" id="val-b" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Converted value">
+        <select id="unit-b" aria-label="Unit to convert to"></select>
+      </div>
+    </div>
+
+    <p class="status" id="status" aria-live="polite"></p>
+
+    <h2 class="all-title" id="all-title">Every unit</h2>
+    <table class="all" aria-labelledby="all-title">
+      <tbody id="all"></tbody>
+    </table>
+  </div>
+
+  <p class="keys"><kbd>S</kbd> swap &nbsp; <kbd>[</kbd> <kbd>]</kbd> previous / next category &nbsp; <kbd>/</kbd> edit the value</p>
+</div>
+
+<script src="site.js"></script>
+<script src="convert.js"></script>
+<script src="units.js"></script>
+</body>
+</html>

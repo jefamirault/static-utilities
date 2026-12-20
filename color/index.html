@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Picker &amp; Contrast</title>
+  <meta name="description" content="Pick a color in HEX, RGB, HSL or OKLCH, get its tints and shades, and check text contrast against WCAG. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="color.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Color Picker &amp; Contrast</h1>
+  <p class="tool-lede">One color in four notations, its tints and shades, and whether your text is readable on it. Nothing sent anywhere.</p>
+
+  <div class="panel cols">
+    <section class="col" aria-labelledby="color-title">
+    <h2 class="section-title" id="color-title">Color</h2>
+    <div class="picker">
+      <input type="color" id="pick" class="big-swatch" aria-label="Pick a color">
+      <div class="formats">
+        <div class="fmt"><label for="f-hex">HEX</label><input type="text" id="f-hex" data-format="hex" autocomplete="off" spellcheck="false"><button type="button" class="chip copy" data-copy="f-hex" aria-label="Copy HEX">Copy</button></div>
+        <div class="fmt"><label for="f-rgb">RGB</label><input type="text" id="f-rgb" data-format="rgb" autocomplete="off" spellcheck="false"><button type="button" class="chip copy" data-copy="f-rgb" aria-label="Copy RGB">Copy</button></div>
+        <div class="fmt"><label for="f-hsl">HSL</label><input type="text" id="f-hsl" data-format="hsl" autocomplete="off" spellcheck="false"><button type="button" class="chip copy" data-copy="f-hsl" aria-label="Copy HSL">Copy</button></div>
+        <div class="fmt"><label for="f-oklch">OKLCH</label><input type="text" id="f-oklch" data-format="oklch" autocomplete="off" spellcheck="false"><button type="button" class="chip copy" data-copy="f-oklch" aria-label="Copy OKLCH">Copy</button></div>
+      </div>
+    </div>
+
+    <h3 class="sub-title" id="palette-title">Tints and shades</h3>
+    <div class="palette" id="palette" role="group" aria-labelledby="palette-title"></div>
+
+    <div class="use">
+      <button type="button" class="btn" id="use-fg">Use as text</button>
+      <button type="button" class="btn" id="use-bg">Use as background</button>
+    </div>
+
+    </section>
+
+    <section class="col" aria-labelledby="contrast-title">
+    <h2 class="section-title" id="contrast-title">Contrast</h2>
+    <div class="pair">
+      <div class="pair-color">
+        <span class="pair-label" id="fg-label">Text</span>
+        <input type="color" id="fg-pick" aria-labelledby="fg-label">
+        <input type="text" id="fg-hex" data-format="hex" autocomplete="off" spellcheck="false" aria-label="Text color (HEX, RGB, HSL or OKLCH)">
+      </div>
+      <button type="button" class="btn swap" id="swap" aria-label="Swap text and background" title="Swap (S)">&#8644;</button>
+      <div class="pair-color">
+        <span class="pair-label" id="bg-label">Background</span>
+        <input type="color" id="bg-pick" aria-labelledby="bg-label">
+        <input type="text" id="bg-hex" data-format="hex" autocomplete="off" spellcheck="false" aria-label="Background color (HEX, RGB, HSL or OKLCH)">
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="ratio" aria-live="polite"><span id="ratio">21</span><span class="to-one">:1</span></div>
+      <ul class="badges" id="badges">
+        <li data-grade="aaNormal"><span class="level">AA</span> normal text</li>
+        <li data-grade="aaLarge"><span class="level">AA</span> large text</li>
+        <li data-grade="aaaNormal"><span class="level">AAA</span> normal text</li>
+        <li data-grade="aaaLarge"><span class="level">AAA</span> large text</li>
+      </ul>
+    </div>
+
+    <div class="sample" id="sample">
+      <p class="sample-large">Large text, 24px</p>
+      <p class="sample-normal">Normal body text at 16px. The quick brown fox jumps over the lazy dog, then reads this sentence twice to be sure it can.</p>
+    </div>
+
+    </section>
+
+    <p class="status" id="status" aria-live="polite"></p>
+  </div>
+
+  <p class="keys"><kbd>Enter</kbd> or <kbd>Tab</kbd> tidies a field &nbsp; <kbd>Esc</kbd> undoes the typing &nbsp; <kbd>S</kbd> swap text / background</p>
+</div>
+
+<script src="site.js"></script>
+<script src="colormath.js"></script>
+<script src="color.js"></script>
+</body>
+</html>
