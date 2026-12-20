@@ -1,0 +1,169 @@
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5em;
+}
+
+.list-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    min-width: 0;
+}
+
+.list-side .field {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.panel #list { min-height: 12em; }
+
+.remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: 0.9em;
+    cursor: pointer;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    padding-top: 1.6em;
+}
+
+.actions .btn { min-width: 7.5em; }
+
+.action-row {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+}
+
+.action-row .btn { flex: 1 1 auto; }
+
+.panel .action-row input[type="number"] {
+    width: 4.2em;
+    font-family: var(--mono);
+    text-align: center;
+    padding-left: 0.3em;
+    padding-right: 0.3em;
+}
+
+.team-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    margin-top: 0.4em;
+    padding-top: 0.9em;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.team-box .segmented { align-self: flex-start; }
+
+/* Results. */
+.out {
+    margin-top: 1.5em;
+    padding-top: 1.25em;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    min-height: 5em;
+}
+
+.out h2 {
+    margin: 0 0 0.6em;
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 0.9em;
+    color: var(--panel-muted);
+}
+
+.hint { text-align: center; margin: 1.5em 0; }
+
+.winner {
+    margin: 0.2em 0 0.4em;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: clamp(1.8rem, 9vw, 3.25rem);
+    line-height: 1.15;
+    color: var(--panel-muted);
+    overflow-wrap: anywhere;
+}
+
+.winner.is-landed {
+    color: var(--green-light);
+    animation: land 400ms ease-out;
+}
+
+@keyframes land {
+    from { transform: scale(0.85); }
+    60% { transform: scale(1.06); }
+    to { transform: none; }
+}
+
+.picked, .shuffled {
+    margin: 0;
+    padding-left: 2.2em;
+    font-family: var(--mono);
+    columns: 14em;
+    column-gap: 2em;
+}
+
+.picked li, .shuffled li {
+    padding: 0.2em 0;
+    overflow-wrap: anywhere;
+}
+
+.picked li::marker, .shuffled li::marker { color: var(--panel-muted); }
+
+.teams {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+    gap: 0.75em;
+}
+
+.team {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 0.75em 1em;
+    min-width: 0;
+}
+
+.team h3 {
+    margin: 0 0 0.4em;
+    font-family: var(--mono);
+    font-size: 0.95em;
+    font-weight: 700;
+    color: var(--green-light);
+}
+
+.team h3 .muted { font-weight: 400; }
+
+.team ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.95em;
+}
+
+.team li {
+    padding: 0.15em 0;
+    overflow-wrap: anywhere;
+}
+
+/* Narrow screens: the buttons go under the list, two to a row. */
+@media (max-width: 34em) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+
+    .actions {
+        padding-top: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .actions .btn { min-width: 0; }
+    /* Pick one and Shuffle share the first row; the rows with a number box
+       get the full width so their buttons keep their labels inside. */
+    .action-row,
+    .team-box { grid-column: 1 / -1; }
+}

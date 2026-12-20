@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Picker</title>
+  <meta name="description" content="Pick a random name from a list, pick several, shuffle the list or split it into fair teams. Runs in your browser.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="picker.css">
+</head>
+<body>
+<div class="tool-page">
+  <nav class="tool-nav" aria-label="Site">
+    <a href="/" data-home>&larr; All apps</a>
+  </nav>
+
+  <h1 class="tool-title">Random Picker</h1>
+  <p class="tool-lede">Put in a list, one per line. Pick a winner, pick a few, shuffle the order or split it into teams. The list stays on this device.</p>
+
+  <div class="panel">
+    <div class="layout">
+      <div class="list-side">
+        <label class="field" for="list">The list <span class="muted" id="list-count">0 items</span></label>
+        <textarea id="list" rows="10" spellcheck="false" placeholder="Ann&#10;Bo&#10;Cy&#10;…"></textarea>
+        <label class="remove"><input type="checkbox" id="remove"> Remove picked items from the list</label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn--primary" id="pick-one">Pick one</button>
+        <button type="button" class="btn" id="shuffle">Shuffle</button>
+        <div class="action-row">
+          <button type="button" class="btn" id="pick-n">Pick</button>
+          <label class="visually-hidden" for="n">How many to pick</label>
+          <input type="number" id="n" min="1" max="1000" value="3" inputmode="numeric">
+        </div>
+        <div class="team-box">
+          <div class="segmented" role="group" aria-label="Split by">
+            <button type="button" id="by-teams" aria-pressed="true">Teams</button>
+            <button type="button" id="by-size" aria-pressed="false">Per team</button>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn" id="make-teams">Make teams</button>
+            <label class="visually-hidden" for="k" id="k-label">Number of teams</label>
+            <input type="number" id="k" min="1" max="1000" value="2" inputmode="numeric">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="out" id="out" aria-live="polite">
+      <p class="muted hint" id="hint">Results show up here.</p>
+    </div>
+  </div>
+
+  <p class="keys"><kbd>P</kbd> pick one &nbsp; <kbd>S</kbd> shuffle &nbsp; <kbd>T</kbd> make teams</p>
+</div>
+
+<script src="site.js"></script>
+<script src="pick.js"></script>
+<script src="picker.js"></script>
+</body>
+</html>

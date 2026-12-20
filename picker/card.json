@@ -1,0 +1,7 @@
+{
+  "title": "Random Picker",
+  "description": "Paste a list, one per line, and pick a winner (with a short spin), pick several without repeats, shuffle the order, or split it into teams by number or by size, always as even as they can be. Picked names can come off the list, and the list is remembered on your device.\n\nOne static page of plain HTML, CSS and JavaScript, using the browser's cryptographic random generator.",
+  "screenshotAlt": "A list of twelve names beside the Pick, Shuffle and Make teams buttons, split into three teams of four",
+  "accent": "picker",
+  "category": "utility"
+}

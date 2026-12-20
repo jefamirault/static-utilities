@@ -1,0 +1,7 @@
+{
+  "title": "Password Generator",
+  "description": "Random passwords (8 to 128 characters, your choice of character classes, look-alikes avoided if you like) and passphrases from the EFF's dice word list. Everything comes from the browser's cryptographic random generator, and the entropy shown is computed for exactly what it makes.\n\nOne static page of plain HTML, CSS and JavaScript. Nothing is sent anywhere.",
+  "screenshotAlt": "Five generated 24-character passwords, each with a Copy button, under a green bar reading about 155 bits of entropy, very strong",
+  "accent": "passwords",
+  "category": "utility"
+}
